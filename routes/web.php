@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\FinancialReportController;
 use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SaleController;
@@ -23,6 +24,7 @@ Route::post('/sales/{sale}/cancel', [SaleController::class, 'cancel'])->name('sa
 Route::post('/sales/{sale}/finalize', [SaleController::class, 'finalize'])->name('sales.finalize');
 Route::get('/sale-history', [SaleHistoryController::class, 'index'])->name('sale-history.index');
 Route::get('/sale-history/{sale}', [SaleHistoryController::class, 'show'])->name('sale-history.show');
+Route::get('/reports/financial', [FinancialReportController::class, 'index'])->name('reports.financial');
 
 Route::resource('products', ProductController::class)->only(['index', 'create', 'store', 'edit', 'update']);
 Route::resource('expenses', ExpenseController::class)->only(['index', 'create', 'store', 'edit', 'update']);
