@@ -7,46 +7,55 @@
     <title>Frente de caixa</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
-<body><main class="products">
-    <h1>Frente de caixa</h1>
+<body>
+<main class="checkout">
+    <header class="checkout__header">
+        <div><a class="checkout__back" href="{{ url('/') }}">← Início</a><h1>Frente de caixa</h1></div>
+        @if ($sale) <span class="checkout__status">Venda nº {{ $sale->id }} aberta.</span> @endif
+    </header>
     @if (session('status')) <p role="status">{{ session('status') }}</p> @endif
     @if ($sale)
-        <p>Venda nº {{ $sale->id }} aberta.</p>
-        <div class="sale-products" data-sale-products>
-            @forelse ($products as $product)
-                <div class="sale-product" data-product-id="{{ $product->id }}" data-url="{{ route('sales.items.update', [$sale, $product]) }}">
-                    <strong>{{ $product->name }}</strong>
-                    @if (! $product->active || $product->stock_quantity < 1) <p>Produto indisponível. Remova-o da venda.</p> @endif
-                    <p>Disponível: {{ $product->stock_quantity }} | R$ {{ number_format(intdiv($product->price_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($product->price_cents % 100), 2, '0', STR_PAD_LEFT) }}</p>
-                    <label for="quantity-{{ $product->id }}">Quantidade na venda</label>
-                    <div><button type="button" data-change="-1" aria-label="Diminuir {{ $product->name }}">−</button>
-                    <input id="quantity-{{ $product->id }}" data-quantity type="number" min="0" max="{{ $product->stock_quantity }}" value="{{ $items[$product->id]->quantity ?? 0 }}">
-                    <button type="button" data-change="1" aria-label="Aumentar {{ $product->name }}">+</button></div>
+        <div class="checkout__layout">
+            <section class="checkout__panel" aria-labelledby="products-title">
+                <h2 id="products-title">Produtos</h2>
+                <label class="checkout__search-label" for="sale-search">Buscar por nome ou código</label>
+                <input class="checkout__search" id="sale-search" type="search" placeholder="Nome, código interno ou código de barras" data-sale-search>
+                <p class="checkout__hint">Selecione a quantidade para adicionar à venda.</p>
+                <div class="sale-products" data-sale-products tabindex="0" role="region" aria-label="Lista de produtos">
+                    @forelse ($products as $product)
+                        <div class="sale-product" data-product-id="{{ $product->id }}" data-search="{{ $product->name }} {{ $product->internal_code }} {{ $product->barcode }}" data-url="{{ route('sales.items.update', [$sale, $product]) }}">
+                            <strong class="sale-product__name">{{ $product->name }}</strong>
+                            @if ($product->internal_code) <span class="sale-product__code">Código {{ $product->internal_code }}</span> @endif
+                            @if (! $product->active || $product->stock_quantity < 1) <p>Produto indisponível. Remova-o da venda.</p> @endif
+                            <p class="sale-product__price">R$ {{ number_format(intdiv($product->price_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($product->price_cents % 100), 2, '0', STR_PAD_LEFT) }}</p>
+                            <p class="sale-product__stock">Disponível: {{ $product->stock_quantity }}</p>
+                            <label class="sale-product__label" for="quantity-{{ $product->id }}">Quantidade na venda</label>
+                            <div class="sale-product__controls"><button type="button" data-change="-1" aria-label="Diminuir {{ $product->name }}">−</button>
+                            <input id="quantity-{{ $product->id }}" data-quantity type="number" min="0" max="{{ $product->stock_quantity }}" value="{{ $items[$product->id]->quantity ?? 0 }}">
+                            <button type="button" data-change="1" aria-label="Aumentar {{ $product->name }}">+</button></div>
+                        </div>
+                    @empty <p>Nenhum produto disponível em estoque.</p> @endforelse
                 </div>
-            @empty <p>Nenhum produto disponível em estoque.</p> @endforelse
+                <p class="checkout__hint" data-search-empty hidden>Nenhum produto encontrado.</p>
+                <p class="checkout__error" role="alert" data-sale-error></p>
+            </section>
+            <section class="checkout__panel checkout__summary" aria-labelledby="sale-title">
+                <h2 id="sale-title">Venda atual</h2>
+                <p class="checkout__hint">Os itens são salvos ao alterar as quantidades.</p>
+                <ul class="checkout__items" data-sale-items tabindex="0" aria-label="Itens da venda">
+                    @foreach ($items as $item)
+                        @php($subtotal = $item->quantity * $item->unit_price_cents)
+                        <li>{{ $item->product_name }} — {{ $item->quantity }} × R$ {{ number_format(intdiv($item->unit_price_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($item->unit_price_cents % 100), 2, '0', STR_PAD_LEFT) }} — subtotal R$ {{ number_format(intdiv($subtotal, 100), 0, ',', '.') }},{{ str_pad((string) ($subtotal % 100), 2, '0', STR_PAD_LEFT) }}</li>
+                    @endforeach
+                </ul>
+                <div class="checkout__total"><span>Total da venda</span><strong data-sale-total>R$ {{ number_format(intdiv($sale->total_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($sale->total_cents % 100), 2, '0', STR_PAD_LEFT) }}</strong></div>
+                <p class="checkout__hint">Pagamento disponível em uma próxima etapa.</p>
+                <form method="post" action="{{ route('sales.cancel', $sale) }}">@csrf<button class="checkout__cancel" type="submit">Cancelar venda</button></form>
+            </section>
         </div>
-        <p role="alert" data-sale-error></p>
-        <h2>Itens da venda</h2>
-        <ul data-sale-items>
-            @foreach ($items as $item)
-                @php($subtotal = $item->quantity * $item->unit_price_cents)
-                <li>{{ $item->product_name }} — {{ $item->quantity }} × R$ {{ number_format(intdiv($item->unit_price_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($item->unit_price_cents % 100), 2, '0', STR_PAD_LEFT) }} — subtotal R$ {{ number_format(intdiv($subtotal, 100), 0, ',', '.') }},{{ str_pad((string) ($subtotal % 100), 2, '0', STR_PAD_LEFT) }}</li>
-            @endforeach
-        </ul>
-        <p>Total: <strong data-sale-total>R$ {{ number_format(intdiv($sale->total_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($sale->total_cents % 100), 2, '0', STR_PAD_LEFT) }}</strong></p>
-        <p>O pagamento estará disponível em uma próxima etapa.</p>
-        <form method="post" action="{{ route('sales.cancel', $sale) }}">
-            @csrf
-            <button type="submit">Cancelar venda</button>
-        </form>
     @else
-        <p>Nenhuma venda aberta.</p>
-        <form method="post" action="{{ route('sales.store') }}">
-            @csrf
-            <button type="submit">Iniciar venda</button>
-        </form>
+        <section class="checkout__panel"><p>Nenhuma venda aberta.</p><form method="post" action="{{ route('sales.store') }}">@csrf<button type="submit">Iniciar venda</button></form></section>
     @endif
-    <p><a href="{{ url('/') }}">Voltar ao início</a></p>
 </main>
 @if ($sale)<script src="{{ asset('js/sale.js') }}" defer></script>@endif
 </body>

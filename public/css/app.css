@@ -90,7 +90,136 @@ button {
 .sale-products {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    align-content: start;
     gap: 1rem;
+    max-height: max(18rem, 52vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.25rem;
+}
+
+.checkout {
+    max-width: 100rem;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+.checkout__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.checkout__header h1 {
+    margin: 0.4rem 0 0;
+}
+
+.checkout__back, .checkout__hint, .sale-product__code, .sale-product__stock {
+    font-size: 0.9rem;
+}
+
+.checkout__status {
+    padding: 0.5rem 0.8rem;
+    background: #f7e5ad;
+    border-radius: 2rem;
+}
+
+.checkout__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(19rem, 1fr);
+    align-items: start;
+    gap: 1.25rem;
+}
+
+.checkout__panel {
+    min-width: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    background: var(--color-surface);
+}
+
+.checkout__panel h2 {
+    margin-top: 0;
+}
+
+.checkout__search-label, .sale-product__label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 0.9rem;
+}
+
+.checkout__search {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.8rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.35rem;
+    font: inherit;
+}
+
+.checkout__items {
+    min-height: 8rem;
+    max-height: max(10rem, 35vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-left: 1.3rem;
+}
+
+.checkout__summary {
+    position: sticky;
+    top: 1rem;
+}
+
+.checkout__items li {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid #ece7dc;
+}
+
+.checkout__total {
+    display: grid;
+    gap: 0.4rem;
+    padding: 1rem;
+    border-radius: 0.4rem;
+    background: var(--color-brand);
+}
+
+.checkout__total strong {
+    font-size: 2rem;
+}
+
+.checkout__cancel {
+    background: var(--color-surface);
+}
+
+.checkout__error {
+    color: #9c2420;
+}
+
+.sale-product__name, .sale-product__code {
+    display: block;
+}
+
+.sale-product__price {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.sale-product__controls {
+    display: flex;
+    gap: 0.35rem;
+}
+
+@media (max-width: 800px) {
+    .checkout__layout {
+        grid-template-columns: 1fr;
+    }
+
+    .checkout__summary {
+        position: static;
+    }
 }
 
 .sale-product {

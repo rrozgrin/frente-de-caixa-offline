@@ -10,6 +10,20 @@
     let pending = 0;
     let uncertain = false;
 
+    const search = document.querySelector('[data-sale-search]');
+    const emptySearch = document.querySelector('[data-search-empty]');
+    const normalize = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
+    search.addEventListener('input', () => {
+        const query = normalize(search.value.trim());
+        let visible = 0;
+        container.querySelectorAll('[data-product-id]').forEach((card) => {
+            const matches = normalize(card.dataset.search).includes(query);
+            card.hidden = !matches;
+            if (matches) visible++;
+        });
+        emptySearch.hidden = !query || visible > 0;
+    });
+
     function enqueue(card, getQuantity) {
         pending++;
         cancel.disabled = true;
