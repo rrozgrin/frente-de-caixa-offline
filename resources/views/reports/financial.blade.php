@@ -19,6 +19,16 @@
 <li>Despesas gerais: {{ $money($totals['expenses']) }}</li>
 </ul>
 <p><strong>Resultado estimado: {{ $money($totals['result']) }}</strong></p>
+<h2>Pagamentos por forma</h2>
+<p>Os valores líquidos correspondem aos pagamentos registrados, descontadas as taxas. Não representam confirmação de recebimento pelo banco ou pela operadora.</p>
+@forelse ($totals['payments'] as $payment)
+<article class="stock-entry">
+<h3 class="stock-entry__title">{{ $payment->payment_method_name }}</h3>
+<p>Valor registrado: {{ $money($payment->gross_cents) }}</p>
+<p>Taxas: {{ $money($payment->fees_cents) }}</p>
+<p>Líquido após taxas: {{ $money($payment->gross_cents - $payment->fees_cents) }}</p>
+</article>
+@empty <p>Nenhum pagamento registrado no período.</p> @endforelse
 <p>Receita potencial não realizada pelas perdas: {{ $money($totals['lost_revenue']) }}. Este valor é informativo e não é descontado do resultado.</p>
 <p>O resultado considera somente os registros do sistema. Evite lançar como despesa geral um custo que já esteja incluído no custo dos produtos, para não contá-lo duas vezes.</p>
 </main></body></html>

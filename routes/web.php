@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CashSessionController;
 use App\Http\Controllers\DatabaseBackupController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\FinancialReportController;
@@ -28,6 +29,10 @@ Route::get('/sale-history/{sale}', [SaleHistoryController::class, 'show'])->name
 Route::get('/reports/financial', [FinancialReportController::class, 'index'])->name('reports.financial');
 Route::get('/backups', [DatabaseBackupController::class, 'index'])->name('backups.index');
 Route::post('/backups', [DatabaseBackupController::class, 'store'])->name('backups.store');
+Route::get('/cash-sessions', [CashSessionController::class, 'index'])->name('cash-sessions.index');
+Route::post('/cash-sessions', [CashSessionController::class, 'store'])->name('cash-sessions.store');
+Route::post('/cash-sessions/{id}/close', [CashSessionController::class, 'close'])->whereNumber('id')->name('cash-sessions.close');
+Route::get('/cash-sessions/{id}', [CashSessionController::class, 'show'])->whereNumber('id')->name('cash-sessions.show');
 
 Route::resource('products', ProductController::class)->only(['index', 'create', 'store', 'edit', 'update']);
 Route::resource('expenses', ExpenseController::class)->only(['index', 'create', 'store', 'edit', 'update']);

@@ -26,12 +26,17 @@ class FinancialReportController extends Controller
             $cost = (int) DB::table('sale_item_allocations')->join('sale_items', 'sale_items.id', '=', 'sale_item_allocations.sale_item_id')
                 ->whereIn('sale_items.sale_id', $saleIds)->selectRaw('COALESCE(SUM(sale_item_allocations.quantity * sale_item_allocations.unit_cost_cents), 0) AS total')->value('total');
             $fees = (int) DB::table('sale_payments')->whereIn('sale_id', $saleIds)->sum('fee_cents');
+            $payments = DB::table('sale_payments')->whereIn('sale_id', $saleIds)
+                ->select('payment_method_id', 'payment_method_name')
+                ->selectRaw('SUM(amount_cents) AS gross_cents, SUM(fee_cents) AS fees_cents')
+                ->groupBy('payment_method_id', 'payment_method_name')
+                ->orderBy('payment_method_name')->get();
             $losses = DB::table('stock_losses')->where('created_at', '>=', $from)->where('created_at', '<', $until);
             $lossCost = (int) (clone $losses)->sum('cost_cents');
             $lostRevenue = (int) (clone $losses)->selectRaw('COALESCE(SUM(quantity * unit_sale_price_cents), 0) AS total')->value('total');
             $expenses = (int) DB::table('expenses')->where('expense_date', '>=', $start)->where('expense_date', '<=', $end)->sum('amount_cents');
 
-            return ['revenue' => $revenue, 'cost' => $cost, 'fees' => $fees, 'loss_cost' => $lossCost, 'lost_revenue' => $lostRevenue, 'expenses' => $expenses, 'result' => $revenue - $cost - $fees - $lossCost - $expenses];
+            return ['revenue' => $revenue, 'cost' => $cost, 'fees' => $fees, 'payments' => $payments, 'loss_cost' => $lossCost, 'lost_revenue' => $lostRevenue, 'expenses' => $expenses, 'result' => $revenue - $cost - $fees - $lossCost - $expenses];
         });
 
         return view('reports.financial', compact('totals', 'start', 'end', 'timezone'));

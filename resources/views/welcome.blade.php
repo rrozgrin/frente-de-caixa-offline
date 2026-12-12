@@ -12,6 +12,7 @@
         <p class="welcome__message">O ponto de venda está em desenvolvimento.</p>
         <a href="{{ route('products.index') }}">Produtos</a>
         <a href="{{ route('sales.index') }}">Frente de caixa</a>
+        <a href="{{ route('cash-sessions.index') }}">Abertura e fechamento de caixa</a>
         <a href="{{ route('sale-history.index') }}">Histórico de vendas</a>
         <a href="{{ route('expenses.index') }}">Despesas</a>
         <a href="{{ route('reports.financial') }}">Relatório financeiro</a>

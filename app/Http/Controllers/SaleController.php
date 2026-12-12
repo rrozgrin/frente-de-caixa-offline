@@ -25,8 +25,9 @@ class SaleController extends Controller
         })->orderBy('display_order')->orderBy('name')->get();
 
         $paymentMethods = DB::table('payment_methods')->orderBy('id')->get();
+        $cashSessionOpen = DB::table('cash_sessions')->where('status', 'open')->exists();
 
-        return view('sales.index', compact('sale', 'products', 'items', 'paymentMethods'));
+        return view('sales.index', compact('sale', 'products', 'items', 'paymentMethods', 'cashSessionOpen'));
     }
 
     public function finalize(FinalizeSaleRequest $request, Sale $sale, SaleService $sales, StockService $stock): RedirectResponse

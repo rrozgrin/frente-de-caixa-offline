@@ -49,7 +49,8 @@ class SaleService
                 'change_amount_cents' => $change, 'fee_basis_points' => $method->fee_basis_points, 'fee_cents' => $fee,
                 'created_at' => now(), 'updated_at' => now(),
             ]);
-            DB::table('sales')->where('id', $sale->id)->update(['status' => 'finalized', 'total_cents' => $total, 'finalized_at' => now(), 'updated_at' => now()]);
+            $sessionId = DB::table('cash_sessions')->where('status', 'open')->value('id');
+            DB::table('sales')->where('id', $sale->id)->update(['status' => 'finalized', 'total_cents' => $total, 'cash_session_id' => $sessionId, 'finalized_at' => now(), 'updated_at' => now()]);
 
             return ['change_cents' => $change];
         });

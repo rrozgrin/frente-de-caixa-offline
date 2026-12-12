@@ -14,6 +14,7 @@
         @if ($sale) <span class="checkout__status">Venda nº {{ $sale->id }} aberta.</span> @endif
     </header>
     @if (session('status')) <p role="status">{{ session('status') }}</p> @endif
+    @if (! $cashSessionOpen) <p>Não há caixa aberto. Vendas finalizadas agora não entrarão em um fechamento. <a href="{{ route('cash-sessions.index') }}">Abrir caixa</a></p> @endif
     @if ($errors->any()) <div class="checkout__error" role="alert"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div> @endif
     @if ($sale)
         <div class="checkout__layout">
