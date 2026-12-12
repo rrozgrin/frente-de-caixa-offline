@@ -1,0 +1,19 @@
+:root {
+    font-family: system-ui, sans-serif;
+    color: #28221e;
+    background-color: #faf7f2;
+}
+
+.welcome {
+    max-width: 40rem;
+    margin: 5rem auto;
+    padding: 0 1.5rem;
+}
+
+.welcome__title {
+    font-size: 2rem;
+}
+
+.welcome__message {
+    line-height: 1.5;
+}
