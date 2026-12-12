@@ -35,4 +35,23 @@ class SaleHistoryTest extends TestCase
         $product->update(['name' => 'Alterado', 'price_cents' => 1200]);
         $this->get(route('sale-history.show', $sale))->assertOk()->assertSee('Carne')->assertDontSee('Alterado')->assertSee('Dinheiro')->assertSee('10,00')->assertSee('20,00');
     }
+
+    public function test_detail_shows_fifo_costs_and_original_payment_rate(): void
+    {
+        $product = Product::factory()->create(['name' => 'Carne', 'price_cents' => 1000]);
+        $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 2, 'unit_cost' => '4,00']);
+        $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 2, 'unit_cost' => '5,00']);
+        DB::table('payment_methods')->where('code', 'pix')->update(['fee_basis_points' => 250]);
+        $this->post(route('sales.store'));
+        $sale = Sale::firstOrFail();
+        $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 3]);
+        $this->post(route('sales.finalize', $sale), ['payment_method' => 'pix'])->assertSessionHasNoErrors();
+        DB::table('payment_methods')->where('code', 'pix')->update(['fee_basis_points' => 500]);
+
+        $this->get(route('sale-history.show', $sale))->assertOk()
+            ->assertSee('Custo total registrado: R$ 13,00')
+            ->assertSee('2 × R$ 4,00 de custo')
+            ->assertSee('1 × R$ 5,00 de custo')
+            ->assertSee('Taxa registrada: 2,50% — R$ 0,75');
+    }
 }

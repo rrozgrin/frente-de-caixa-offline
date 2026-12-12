@@ -37,9 +37,16 @@ class SaleHistoryController extends Controller
     {
         abort_unless(in_array($sale->status, ['finalized', 'canceled'], true), 404);
         $items = DB::table('sale_items')->where('sale_id', $sale->id)->orderBy('id')->get();
+        $allocations = DB::table('sale_item_allocations')
+            ->join('sale_items', 'sale_items.id', '=', 'sale_item_allocations.sale_item_id')
+            ->where('sale_items.sale_id', $sale->id)
+            ->select('sale_item_allocations.sale_item_id', 'sale_item_allocations.stock_entry_id', 'sale_item_allocations.quantity', 'sale_item_allocations.unit_cost_cents')
+            ->orderBy('sale_item_allocations.id')
+            ->get()
+            ->groupBy('sale_item_id');
         $payments = DB::table('sale_payments')->where('sale_id', $sale->id)->orderBy('id')->get();
         $timezone = config('app.report_timezone');
 
-        return view('sales.history-detail', compact('sale', 'items', 'payments', 'timezone'));
+        return view('sales.history-detail', compact('sale', 'items', 'allocations', 'payments', 'timezone'));
     }
 }

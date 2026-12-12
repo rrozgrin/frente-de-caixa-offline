@@ -6,7 +6,20 @@
 <h2>Itens</h2>
 <ul>@forelse ($items as $item)
 @php($subtotal = $item->quantity * $item->unit_price_cents)
-<li>{{ $item->product_name }} — {{ $item->quantity }} × R$ {{ number_format(intdiv($item->unit_price_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($item->unit_price_cents % 100), 2, '0', STR_PAD_LEFT) }} — subtotal R$ {{ number_format(intdiv($subtotal, 100), 0, ',', '.') }},{{ str_pad((string) ($subtotal % 100), 2, '0', STR_PAD_LEFT) }}</li>
+<li>{{ $item->product_name }} — {{ $item->quantity }} × R$ {{ number_format(intdiv($item->unit_price_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($item->unit_price_cents % 100), 2, '0', STR_PAD_LEFT) }} — subtotal R$ {{ number_format(intdiv($subtotal, 100), 0, ',', '.') }},{{ str_pad((string) ($subtotal % 100), 2, '0', STR_PAD_LEFT) }}
+@if ($sale->status === 'finalized')
+    @php($itemAllocations = $allocations->get($item->id, collect()))
+    @if ($itemAllocations->isNotEmpty())
+        @php($itemCost = $itemAllocations->sum(fn ($allocation) => $allocation->quantity * $allocation->unit_cost_cents))
+        <p>Custo total registrado: R$ {{ number_format(intdiv($itemCost, 100), 0, ',', '.') }},{{ str_pad((string) ($itemCost % 100), 2, '0', STR_PAD_LEFT) }}</p>
+        <ul>@foreach ($itemAllocations as $allocation)
+            <li>Entrada nº {{ $allocation->stock_entry_id }} — {{ $allocation->quantity }} × R$ {{ number_format(intdiv($allocation->unit_cost_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($allocation->unit_cost_cents % 100), 2, '0', STR_PAD_LEFT) }} de custo</li>
+        @endforeach</ul>
+    @else
+        <p>Custo das entradas não disponível.</p>
+    @endif
+@endif
+</li>
 @empty <li>Nenhum item registrado.</li> @endforelse</ul>
 <p><strong>Total: R$ {{ number_format(intdiv($sale->total_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($sale->total_cents % 100), 2, '0', STR_PAD_LEFT) }}</strong></p>
 <h2>Pagamento</h2>
@@ -15,7 +28,7 @@
 @if ($payment->received_amount_cents !== null)
 <p>Recebido: R$ {{ number_format(intdiv($payment->received_amount_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($payment->received_amount_cents % 100), 2, '0', STR_PAD_LEFT) }} — Troco: R$ {{ number_format(intdiv($payment->change_amount_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($payment->change_amount_cents % 100), 2, '0', STR_PAD_LEFT) }}</p>
 @endif
-<p>Taxa registrada: R$ {{ number_format(intdiv($payment->fee_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($payment->fee_cents % 100), 2, '0', STR_PAD_LEFT) }}</p>
+<p>Taxa registrada: {{ intdiv($payment->fee_basis_points, 100) }},{{ str_pad((string) ($payment->fee_basis_points % 100), 2, '0', STR_PAD_LEFT) }}% — R$ {{ number_format(intdiv($payment->fee_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($payment->fee_cents % 100), 2, '0', STR_PAD_LEFT) }}</p>
 @empty <p>Nenhum pagamento registrado.</p> @endforelse
 <p><a href="{{ route('sale-history.index') }}">Voltar ao histórico</a></p>
 </main></body></html>
