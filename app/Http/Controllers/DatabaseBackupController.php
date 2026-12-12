@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\RestoreBackupRequest;
 use App\Services\DatabaseBackupService;
+use App\Services\DatabaseRestoreService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -11,6 +14,34 @@ use Throwable;
 
 class DatabaseBackupController extends Controller
 {
+    public function restore(RestoreBackupRequest $request, DatabaseRestoreService $restore): RedirectResponse
+    {
+        $safetyBackup = null;
+        try {
+            $connection = DB::connection();
+            if ($connection->getDriverName() !== 'sqlite') {
+                throw new \RuntimeException('A conexão atual não é SQLite.');
+            }
+            $path = $connection->getDatabaseName();
+            DB::purge();
+            $safetyBackup = $restore->restore($request->file('backup')->getRealPath(), $path, storage_path('app/private/backups'));
+            DB::purge();
+            if (Artisan::call('migrate', ['--force' => true]) !== 0) {
+                throw new \RuntimeException('A atualização das migrações falhou.');
+            }
+            $request->session()->regenerateToken();
+        } catch (Throwable $exception) {
+            report($exception);
+            $message = $safetyBackup
+                ? 'O banco foi restaurado, mas a atualização falhou. Cópia anterior: '.$safetyBackup.'.'
+                : 'Não foi possível restaurar. Confira se o arquivo é um backup compatível da aplicação.';
+
+            return redirect()->route('backups.index')->withErrors(['restore' => $message]);
+        }
+
+        return redirect()->route('backups.index')->with('status', 'Backup restaurado. Cópia anterior: '.$safetyBackup.'.');
+    }
+
     public function index(): View
     {
         $directory = storage_path('app/private/backups');

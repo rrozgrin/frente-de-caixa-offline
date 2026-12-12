@@ -6,6 +6,13 @@
 @if ($errors->any()) <div role="alert">@foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div> @endif
 <p>As cópias ficam em <code>storage/app/private/backups</code>. Para se proteger de falhas do computador, copie o arquivo para outro dispositivo.</p>
 <form method="post" action="{{ route('backups.store') }}">@csrf<button type="submit">Criar backup</button></form>
+<h2>Restaurar backup</h2>
+<p>Esta operação substitui os dados atuais pelos dados do arquivo. Use apenas uma cópia de confiança e feche as outras abas do sistema antes de continuar.</p>
+<form class="product-form" method="post" enctype="multipart/form-data" action="{{ route('backups.restore') }}">@csrf
+<label class="product-form__field">Arquivo SQLite <input type="file" name="backup" accept=".sqlite,.db,.sqlite3" required></label>
+<label><input type="checkbox" name="confirm" value="1" required> Entendo que os dados atuais serão substituídos.</label>
+<p><button type="submit">Restaurar backup</button></p>
+</form>
 <h2>Cópias disponíveis</h2>
 <ul>@forelse ($backups as $backup)<li>{{ $backup }} — <a href="{{ route('backups.download', $backup) }}">Baixar backup</a></li>@empty<li>Nenhum backup criado.</li>@endforelse</ul>
 <p><a href="{{ url('/') }}">Voltar ao início</a></p>
