@@ -29,6 +29,7 @@ Route::get('/sale-history/{sale}', [SaleHistoryController::class, 'show'])->name
 Route::get('/reports/financial', [FinancialReportController::class, 'index'])->name('reports.financial');
 Route::get('/backups', [DatabaseBackupController::class, 'index'])->name('backups.index');
 Route::post('/backups', [DatabaseBackupController::class, 'store'])->name('backups.store');
+Route::get('/backups/{name}/download', [DatabaseBackupController::class, 'download'])->name('backups.download');
 Route::get('/cash-sessions', [CashSessionController::class, 'index'])->name('cash-sessions.index');
 Route::post('/cash-sessions', [CashSessionController::class, 'store'])->name('cash-sessions.store');
 Route::post('/cash-sessions/{id}/close', [CashSessionController::class, 'close'])->whereNumber('id')->name('cash-sessions.close');

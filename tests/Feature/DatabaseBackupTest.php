@@ -70,4 +70,22 @@ class DatabaseBackupTest extends TestCase
         }
         $this->assertSame([], glob($this->directory.'/backups/*'));
     }
+
+    public function test_only_named_backup_files_can_be_downloaded(): void
+    {
+        $this->app->useStoragePath($this->directory);
+        $source = new SQLite3($this->directory.'/source.sqlite');
+        $source->exec('CREATE TABLE example (id INTEGER)');
+        $source->close();
+        $name = app(DatabaseBackupService::class)->create($this->directory.'/source.sqlite', $this->directory.'/app/private/backups');
+        $this->get(route('backups.index'))->assertOk()->assertSee($name)->assertSee(route('backups.download', $name));
+        $this->get(route('backups.download', $name))->assertOk()->assertDownload($name)->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->get(route('backups.download', 'source.sqlite'))->assertNotFound();
+        $this->get(route('backups.download', 'backup-20260101-010101-aaaaaaaaaaaaaaaa.sqlite'))->assertNotFound();
+        $linkName = 'backup-20260101-010101-bbbbbbbbbbbbbbbb.sqlite';
+        if (PHP_OS_FAMILY !== 'Windows' && symlink($this->directory.'/source.sqlite', $this->directory.'/app/private/backups/'.$linkName)) {
+            $this->get(route('backups.download', $linkName))->assertNotFound();
+            $this->get(route('backups.index'))->assertDontSee($linkName);
+        }
+    }
 }
