@@ -3,6 +3,7 @@
 <body><main class="products">
 <h1>Relatório financeiro</h1>
 <p><a href="{{ route('reports.cash-movements') }}">Ver movimentações em dinheiro</a></p>
+<p><a href="{{ route('reports.product-sales') }}">Ver vendas por produto</a></p>
 <p><a href="{{ url('/') }}">Voltar ao início</a></p>
 @if ($errors->any()) <div role="alert"><p>Informe um período válido com data inicial e final.</p></div> @endif
 <form class="product-form" method="get" action="{{ route('reports.financial') }}">

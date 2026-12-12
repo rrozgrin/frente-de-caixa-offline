@@ -7,6 +7,7 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\FinancialReportController;
 use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductSalesReportController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SaleHistoryController;
 use App\Http\Controllers\StockEntryController;
@@ -28,6 +29,7 @@ Route::post('/sales/{sale}/finalize', [SaleController::class, 'finalize'])->name
 Route::get('/sale-history', [SaleHistoryController::class, 'index'])->name('sale-history.index');
 Route::get('/sale-history/{sale}', [SaleHistoryController::class, 'show'])->name('sale-history.show');
 Route::get('/reports/financial', [FinancialReportController::class, 'index'])->name('reports.financial');
+Route::get('/reports/product-sales', [ProductSalesReportController::class, 'index'])->name('reports.product-sales');
 Route::get('/reports/cash-movements', [CashMovementReportController::class, 'index'])->name('reports.cash-movements');
 Route::get('/backups', [DatabaseBackupController::class, 'index'])->name('backups.index');
 Route::post('/backups', [DatabaseBackupController::class, 'store'])->name('backups.store');
