@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DatabaseBackupController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\FinancialReportController;
 use App\Http\Controllers\PaymentMethodController;
@@ -25,6 +26,8 @@ Route::post('/sales/{sale}/finalize', [SaleController::class, 'finalize'])->name
 Route::get('/sale-history', [SaleHistoryController::class, 'index'])->name('sale-history.index');
 Route::get('/sale-history/{sale}', [SaleHistoryController::class, 'show'])->name('sale-history.show');
 Route::get('/reports/financial', [FinancialReportController::class, 'index'])->name('reports.financial');
+Route::get('/backups', [DatabaseBackupController::class, 'index'])->name('backups.index');
+Route::post('/backups', [DatabaseBackupController::class, 'store'])->name('backups.store');
 
 Route::resource('products', ProductController::class)->only(['index', 'create', 'store', 'edit', 'update']);
 Route::resource('expenses', ExpenseController::class)->only(['index', 'create', 'store', 'edit', 'update']);
