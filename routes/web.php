@@ -11,6 +11,7 @@ Route::get('/', function () {
 
 Route::get('/sales', [SaleController::class, 'index'])->name('sales.index');
 Route::post('/sales', [SaleController::class, 'store'])->name('sales.store');
+Route::put('/sales/{sale}/items/{product}', [SaleController::class, 'updateItem'])->name('sales.items.update');
 Route::post('/sales/{sale}/cancel', [SaleController::class, 'cancel'])->name('sales.cancel');
 
 Route::resource('products', ProductController::class)->only(['index', 'create', 'store', 'edit', 'update']);

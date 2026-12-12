@@ -87,6 +87,25 @@ button {
     font-size: 1.1rem;
 }
 
+.sale-products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1rem;
+}
+
+.sale-product {
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.35rem;
+    background: var(--color-surface);
+}
+
+.sale-product input {
+    width: 4rem;
+    padding: 0.6rem;
+    font: inherit;
+}
+
 .product-form__field {
     display: grid;
     gap: 0.4rem;

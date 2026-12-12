@@ -1,0 +1,63 @@
+(() => {
+    const container = document.querySelector('[data-sale-products]');
+    const error = document.querySelector('[data-sale-error]');
+    const total = document.querySelector('[data-sale-total]');
+    const list = document.querySelector('[data-sale-items]');
+    const cancel = document.querySelector('form[action$="/cancel"] button');
+    const csrf = document.querySelector('meta[name="csrf-token"]').content;
+    const formatMoney = (cents) => `R$ ${(cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    let queue = Promise.resolve();
+    let pending = 0;
+    let uncertain = false;
+
+    function enqueue(card, getQuantity) {
+        pending++;
+        cancel.disabled = true;
+        queue = queue.then(async () => {
+            if (uncertain) return;
+            const input = card.querySelector('[data-quantity]');
+            const previous = Number(input.dataset.confirmed ?? input.defaultValue);
+            const quantity = getQuantity(previous);
+            let receivedResponse = false;
+            try {
+                const response = await fetch(card.dataset.url, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: JSON.stringify({ quantity }),
+                });
+                receivedResponse = true;
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message || 'Não foi possível atualizar o item.');
+                input.value = data.quantity;
+                input.dataset.confirmed = data.quantity;
+                total.textContent = formatMoney(data.total_cents);
+                list.replaceChildren(...data.items.map((item) => {
+                    const element = document.createElement('li');
+                    element.textContent = `${item.product_name} — ${item.quantity} × ${formatMoney(item.unit_price_cents)} — subtotal ${formatMoney(item.quantity * item.unit_price_cents)}`;
+                    return element;
+                }));
+                error.textContent = '';
+            } catch (failure) {
+                input.value = previous;
+                if (!receivedResponse) {
+                    uncertain = true;
+                    container.querySelectorAll('button, input').forEach((control) => { control.disabled = true; });
+                    error.textContent = 'Não foi possível confirmar a operação. Atualize a página para recuperar a venda.';
+                } else {
+                    error.textContent = `${failure.message} Confira a venda antes de continuar.`;
+                }
+            }
+        }).finally(() => { pending--; cancel.disabled = pending > 0; });
+    }
+
+    container.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-change]');
+        if (!button) return;
+        enqueue(button.closest('[data-product-id]'), (previous) => previous + Number(button.dataset.change));
+    });
+    container.addEventListener('change', (event) => {
+        if (!event.target.matches('[data-quantity]')) return;
+        const value = event.target.value;
+        enqueue(event.target.closest('[data-product-id]'), () => value === '' ? null : Number(value));
+    });
+})();
