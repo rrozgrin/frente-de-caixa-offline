@@ -28,6 +28,9 @@
                             @if ($product->internal_code) <span class="sale-product__code">Código {{ $product->internal_code }}</span> @endif
                             @if (! $product->active || $product->stock_quantity < 1) <p>Produto indisponível. Remova-o da venda.</p> @endif
                             <p class="sale-product__price">R$ {{ number_format(intdiv($product->price_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($product->price_cents % 100), 2, '0', STR_PAD_LEFT) }}</p>
+                            @if (isset($items[$product->id]) && $items[$product->id]->unit_price_cents !== $product->price_cents)
+                                <p class="sale-product__stock">Preço registrado nesta venda: R$ {{ number_format(intdiv($items[$product->id]->unit_price_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($items[$product->id]->unit_price_cents % 100), 2, '0', STR_PAD_LEFT) }}</p>
+                            @endif
                             <p class="sale-product__stock">Disponível: {{ $product->stock_quantity }}</p>
                             <label class="sale-product__label" for="quantity-{{ $product->id }}">Quantidade na venda</label>
                             <div class="sale-product__controls"><button type="button" data-change="-1" aria-label="Diminuir {{ $product->name }}">−</button>

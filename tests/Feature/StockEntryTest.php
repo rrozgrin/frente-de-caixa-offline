@@ -31,7 +31,7 @@ class StockEntryTest extends TestCase
         $this->post(route('stock-entries.store', $product), ['quantity' => 3, 'unit_cost' => '4,50', 'origin' => 'purchase'])->assertRedirect()->assertSessionHas('status', 'Entrada registrada. Custo total: R$ 13,50.');
         $this->post(route('stock-entries.store', $product), ['quantity' => 2, 'unit_cost' => '5,25', 'origin' => 'production'])->assertRedirect();
         $this->assertDatabaseHas('products', ['id' => $product->id, 'stock_quantity' => 5]);
-        $this->assertDatabaseHas('stock_entries', ['product_id' => $product->id, 'quantity' => 3, 'unit_cost_cents' => 450, 'origin' => 'purchase']);
+        $this->assertDatabaseHas('stock_entries', ['product_id' => $product->id, 'quantity' => 3, 'remaining_quantity' => 3, 'unit_cost_cents' => 450, 'origin' => 'purchase']);
         $this->assertDatabaseHas('stock_entries', ['product_id' => $product->id, 'quantity' => 2, 'unit_cost_cents' => 525, 'origin' => 'production']);
     }
 

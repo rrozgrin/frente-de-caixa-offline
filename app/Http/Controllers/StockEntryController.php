@@ -37,6 +37,7 @@ class StockEntryController extends Controller
                 'product_id' => $product->id,
                 'origin' => $data['origin'],
                 'quantity' => (int) $data['quantity'],
+                'remaining_quantity' => (int) $data['quantity'],
                 'unit_cost_cents' => $cost,
                 'created_at' => now(),
                 'updated_at' => now(),

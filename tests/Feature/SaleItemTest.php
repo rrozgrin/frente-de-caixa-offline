@@ -20,6 +20,7 @@ class SaleItemTest extends TestCase
         $this->putJson($url, ['quantity' => 2])->assertOk()->assertJsonPath('total_cents', 1700);
         $this->get(route('sales.index'))->assertSee('Carne')->assertSee('2 × R$');
         $product->update(['price_cents' => 1000]);
+        $this->get(route('sales.index'))->assertSee('Preço registrado nesta venda: R$ 8,50');
         $this->putJson($url, ['quantity' => 3])->assertOk()->assertJsonPath('total_cents', 2550);
         $this->putJson($url, ['quantity' => 4])->assertUnprocessable()->assertJsonValidationErrors('quantity');
         $this->assertDatabaseHas('sale_items', ['sale_id' => $sale->id, 'quantity' => 3, 'unit_price_cents' => 850]);
