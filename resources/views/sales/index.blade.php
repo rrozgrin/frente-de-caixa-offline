@@ -14,6 +14,7 @@
         @if ($sale) <span class="checkout__status">Venda nº {{ $sale->id }} aberta.</span> @endif
     </header>
     @if (session('status')) <p role="status">{{ session('status') }}</p> @endif
+    @if ($errors->any()) <div class="checkout__error" role="alert"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div> @endif
     @if ($sale)
         <div class="checkout__layout">
             <section class="checkout__panel" aria-labelledby="products-title">
@@ -51,8 +52,22 @@
                         <li>{{ $item->product_name }} — {{ $item->quantity }} × R$ {{ number_format(intdiv($item->unit_price_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($item->unit_price_cents % 100), 2, '0', STR_PAD_LEFT) }} — subtotal R$ {{ number_format(intdiv($subtotal, 100), 0, ',', '.') }},{{ str_pad((string) ($subtotal % 100), 2, '0', STR_PAD_LEFT) }}</li>
                     @endforeach
                 </ul>
-                <div class="checkout__total"><span>Total da venda</span><strong data-sale-total>R$ {{ number_format(intdiv($sale->total_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($sale->total_cents % 100), 2, '0', STR_PAD_LEFT) }}</strong></div>
-                <p class="checkout__hint">Pagamento disponível em uma próxima etapa.</p>
+                <div class="checkout__total"><span>Total da venda</span><strong data-sale-total data-cents="{{ $sale->total_cents }}">R$ {{ number_format(intdiv($sale->total_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($sale->total_cents % 100), 2, '0', STR_PAD_LEFT) }}</strong></div>
+                <form class="product-form" method="post" action="{{ route('sales.finalize', $sale) }}" data-finalize-form>
+                    @csrf
+                    <label class="product-form__field">Forma de pagamento
+                        <select name="payment_method" data-payment-method>
+                            @foreach ($paymentMethods as $method)
+                                <option value="{{ $method->code }}" @selected(old('payment_method') === $method->code)>{{ $method->name }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label class="product-form__field" data-cash-field>Valor recebido em dinheiro
+                        <input name="received_amount" inputmode="decimal" placeholder="0,00" value="{{ old('received_amount') }}" data-cash-input>
+                        <span data-change-preview></span>
+                    </label>
+                    <button type="submit" data-finalize-button>Finalizar venda</button>
+                </form>
                 <form method="post" action="{{ route('sales.cancel', $sale) }}">@csrf<button class="checkout__cancel" type="submit">Cancelar venda</button></form>
             </section>
         </div>

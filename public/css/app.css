@@ -242,6 +242,10 @@ button {
     max-width: 24rem;
 }
 
+.product-form__field[hidden] {
+    display: none;
+}
+
 .product-form__field input,
 .product-form__field select {
     padding: 0.6rem;

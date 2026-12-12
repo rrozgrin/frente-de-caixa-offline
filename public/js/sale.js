@@ -4,11 +4,46 @@
     const total = document.querySelector('[data-sale-total]');
     const list = document.querySelector('[data-sale-items]');
     const cancel = document.querySelector('form[action$="/cancel"] button');
+    const finalizeForm = document.querySelector('[data-finalize-form]');
+    const finalizeButton = document.querySelector('[data-finalize-button]');
+    const paymentMethod = document.querySelector('[data-payment-method]');
+    const cashField = document.querySelector('[data-cash-field]');
+    const cashInput = document.querySelector('[data-cash-input]');
+    const changePreview = document.querySelector('[data-change-preview]');
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
     const formatMoney = (cents) => `R$ ${(cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     let queue = Promise.resolve();
     let pending = 0;
     let uncertain = false;
+    let saleTotal = Number(total.dataset.cents);
+
+    const updateChange = () => {
+        const match = cashInput.value.trim().match(/^(\d{1,10})(?:[,.](\d{1,2}))?$/);
+        if (!match) {
+            changePreview.textContent = '';
+            return;
+        }
+        const received = Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0'));
+        changePreview.textContent = received < saleTotal ? 'Valor recebido insuficiente.' : `Troco: ${formatMoney(received - saleTotal)}`;
+    };
+    cashInput.addEventListener('input', updateChange);
+    updateChange();
+
+    const updateCashField = () => {
+        cashField.hidden = paymentMethod.value !== 'cash';
+        cashInput.required = paymentMethod.value === 'cash';
+    };
+    paymentMethod.addEventListener('change', updateCashField);
+    updateCashField();
+    finalizeForm.addEventListener('submit', (event) => {
+        if (pending > 0 || uncertain) {
+            event.preventDefault();
+            return;
+        }
+        finalizeButton.disabled = true;
+        cancel.disabled = true;
+        container.querySelectorAll('button, input').forEach((control) => { control.disabled = true; });
+    });
 
     const search = document.querySelector('[data-sale-search]');
     const emptySearch = document.querySelector('[data-search-empty]');
@@ -27,6 +62,7 @@
     function enqueue(card, getQuantity) {
         pending++;
         cancel.disabled = true;
+        finalizeButton.disabled = true;
         queue = queue.then(async () => {
             if (uncertain) return;
             const input = card.querySelector('[data-quantity]');
@@ -45,6 +81,8 @@
                 input.value = data.quantity;
                 input.dataset.confirmed = data.quantity;
                 total.textContent = formatMoney(data.total_cents);
+                saleTotal = data.total_cents;
+                updateChange();
                 list.replaceChildren(...data.items.map((item) => {
                     const element = document.createElement('li');
                     element.textContent = `${item.product_name} — ${item.quantity} × ${formatMoney(item.unit_price_cents)} — subtotal ${formatMoney(item.quantity * item.unit_price_cents)}`;
@@ -61,7 +99,7 @@
                     error.textContent = `${failure.message} Confira a venda antes de continuar.`;
                 }
             }
-        }).finally(() => { pending--; cancel.disabled = pending > 0; });
+        }).finally(() => { pending--; cancel.disabled = pending > 0 || uncertain; finalizeButton.disabled = pending > 0 || uncertain; });
     }
 
     container.addEventListener('click', (event) => {

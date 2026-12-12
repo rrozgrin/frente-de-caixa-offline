@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\FinalizeSaleRequest;
 use App\Http\Requests\UpdateSaleItemRequest;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Services\SaleService;
+use App\Services\StockService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +24,27 @@ class SaleController extends Controller
                 ->orWhereIn('id', $items->keys());
         })->orderBy('display_order')->orderBy('name')->get();
 
-        return view('sales.index', compact('sale', 'products', 'items'));
+        $paymentMethods = DB::table('payment_methods')->orderBy('id')->get();
+
+        return view('sales.index', compact('sale', 'products', 'items', 'paymentMethods'));
+    }
+
+    public function finalize(FinalizeSaleRequest $request, Sale $sale, SaleService $sales, StockService $stock): RedirectResponse
+    {
+        $data = $request->validated();
+        $received = null;
+        if ($data['payment_method'] === 'cash') {
+            $parts = explode('.', str_replace(',', '.', $data['received_amount']));
+            $received = (int) $parts[0] * 100 + (int) str_pad($parts[1] ?? '', 2, '0');
+        }
+        $result = $sales->finalize($sale, $data['payment_method'], $received, $stock);
+        $message = 'Venda finalizada.';
+        if ($result['change_cents'] !== null) {
+            $change = $result['change_cents'];
+            $message .= ' Troco: R$ '.number_format(intdiv($change, 100), 0, ',', '.').','.str_pad((string) ($change % 100), 2, '0', STR_PAD_LEFT).'.';
+        }
+
+        return redirect()->route('sales.index')->with('status', $message);
     }
 
     public function updateItem(UpdateSaleItemRequest $request, Sale $sale, Product $product, SaleService $sales): JsonResponse
