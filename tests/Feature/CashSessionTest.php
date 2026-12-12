@@ -54,4 +54,19 @@ class CashSessionTest extends TestCase
         $this->post(route('cash-sessions.store'), ['amount' => '-1'])->assertSessionHasErrors('amount');
         $this->assertDatabaseCount('cash_sessions', 0);
     }
+
+    public function test_migration_preserves_existing_finalized_sales_and_open_sale_constraint(): void
+    {
+        $migration = require database_path('migrations/2026_12_12_185204_create_cash_sessions_table_and_link_sales.php');
+        $migration->down();
+        DB::table('sales')->insert([
+            ['status' => 'finalized', 'total_cents' => 1000],
+            ['status' => 'finalized', 'total_cents' => 2000],
+        ]);
+        $migration->up();
+        $this->assertDatabaseCount('sales', 2);
+        $this->post(route('sales.store'))->assertRedirect();
+        $this->post(route('sales.store'))->assertRedirect();
+        $this->assertSame(1, DB::table('sales')->where('status', 'open')->count());
+    }
 }
