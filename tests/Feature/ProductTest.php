@@ -10,6 +10,20 @@ class ProductTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_search_finds_name_internal_code_and_barcode(): void
+    {
+        Product::factory()->create(['name' => 'Carne', 'internal_code' => '001', 'barcode' => '789123']);
+        Product::factory()->create(['name' => 'Queijo', 'internal_code' => '002', 'barcode' => '789456']);
+
+        foreach (['Carn', '001', '789123'] as $search) {
+            $this->get(route('products.index', ['search' => $search]))
+                ->assertOk()->assertSee('Carne')->assertDontSee('Queijo');
+        }
+
+        $this->get(route('products.index', ['search' => '%']))
+            ->assertOk()->assertSee('Nenhum produto encontrado.');
+    }
+
     public function test_internal_code_is_optional_unique_and_can_be_kept_on_edit(): void
     {
         $data = ['name' => 'Carne', 'internal_code' => '001', 'price' => '8,50', 'active' => '1', 'display_order' => '0'];
