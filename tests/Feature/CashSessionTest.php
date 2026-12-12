@@ -55,6 +55,35 @@ class CashSessionTest extends TestCase
         $this->assertDatabaseCount('cash_sessions', 0);
     }
 
+    public function test_cash_movements_change_expected_balance_and_are_idempotent(): void
+    {
+        $this->post(route('cash-sessions.store'), ['amount' => '50,00']);
+        $session = DB::table('cash_sessions')->first();
+        $url = route('cash-sessions.movements.store', $session->id);
+        $entry = ['operation_key' => 'e30329b0-bbd5-4ede-8a28-27708f19f4bf', 'type' => 'deposit', 'movement_amount' => '10,00', 'description' => 'Troco'];
+        $this->post($url, $entry)->assertSessionHasNoErrors();
+        $this->post($url, $entry)->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('cash_movements', 1);
+        $this->post($url, array_replace($entry, ['movement_amount' => '11,00']))->assertSessionHasErrors('movement');
+        $this->post($url, ['operation_key' => 'b3bd0c87-9002-4909-9624-e890a7e43e18', 'type' => 'withdrawal', 'movement_amount' => '5,00', 'description' => 'Retirada'])->assertSessionHasNoErrors();
+        $this->get(route('cash-sessions.index'))->assertSee('Dinheiro esperado: R$ 55,00')->assertSee('Troco')->assertSee('Retirada');
+        $this->post(route('cash-sessions.close', $session->id), ['amount' => '55,00'])->assertRedirect();
+        $this->assertDatabaseHas('cash_sessions', ['id' => $session->id, 'expected_cash_cents' => 5500]);
+        $this->get(route('cash-sessions.show', $session->id))->assertSee('Troco')->assertSee('Retirada');
+        $this->post($url, ['operation_key' => 'ef933c84-5d0c-4054-9063-ec2b22fa154e', 'type' => 'deposit', 'movement_amount' => '1', 'description' => 'Tardia'])->assertSessionHasErrors('cash_session');
+        $this->assertDatabaseCount('cash_movements', 2);
+    }
+
+    public function test_invalid_movement_does_not_change_balance(): void
+    {
+        $this->post(route('cash-sessions.store'), ['amount' => '50,00']);
+        $session = DB::table('cash_sessions')->first();
+        $this->post(route('cash-sessions.movements.store', $session->id), ['operation_key' => 'invalid', 'type' => 'other', 'movement_amount' => '0', 'description' => ''])
+            ->assertSessionHasErrors(['operation_key', 'type', 'movement_amount', 'description']);
+        $this->assertDatabaseCount('cash_movements', 0);
+        $this->get(route('cash-sessions.index'))->assertSee('Dinheiro esperado: R$ 50,00');
+    }
+
     public function test_migration_preserves_existing_finalized_sales_and_open_sale_constraint(): void
     {
         $migration = require database_path('migrations/2026_12_12_185204_create_cash_sessions_table_and_link_sales.php');

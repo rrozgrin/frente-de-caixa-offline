@@ -11,6 +11,7 @@
 <p>Dinheiro esperado: {{ $money($session->expected_cash_cents) }}</p>
 <p>Dinheiro contado: {{ $money($session->counted_cash_cents) }}</p>
 <p><strong>Diferença (contado menos esperado): {{ $money($session->counted_cash_cents - $session->expected_cash_cents) }}</strong></p>
-<p>O esperado não inclui retiradas ou despesas. Valores de PIX e cartões são registros do PDV e não confirmam o recebimento pela instituição financeira.</p>
+@include('cash-sessions.movements')
+<p>O esperado inclui as movimentações registradas. Despesas não são incluídas automaticamente. Valores de PIX e cartões são registros do PDV e não confirmam o recebimento pela instituição financeira.</p>
 <p><a href="{{ route('cash-sessions.index') }}">Voltar ao caixa</a></p>
 </main></body></html>

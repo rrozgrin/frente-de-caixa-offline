@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CashAmountRequest;
+use App\Http\Requests\StoreCashMovementRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -17,9 +18,32 @@ class CashSessionController extends Controller
         $history = DB::table('cash_sessions')->where('status', 'closed')->orderByDesc('id')->simplePaginate(20);
         $payments = $session ? $this->payments($session->id) : collect();
         $cashSales = $payments->where('code', 'cash')->sum('gross_cents');
-        $expected = $session ? $session->opening_cash_cents + $cashSales : 0;
+        $movements = $session ? $this->movements($session->id) : collect();
+        $expected = $session ? $session->opening_cash_cents + $cashSales + $this->movementBalance($movements) : 0;
 
-        return view('cash-sessions.index', compact('session', 'history', 'payments', 'expected'));
+        return view('cash-sessions.index', compact('session', 'history', 'payments', 'movements', 'expected'));
+    }
+
+    public function addMovement(StoreCashMovementRequest $request, int $id): RedirectResponse
+    {
+        DB::transaction(function () use ($request, $id): void {
+            $locked = DB::table('cash_sessions')->where('id', $id)->where('status', 'open')->update(['updated_at' => now()]);
+            if (! $locked) {
+                throw ValidationException::withMessages(['cash_session' => 'O caixa já está fechado ou não existe.']);
+            }
+            $data = $request->validated();
+            $existing = DB::table('cash_movements')->where('operation_key', $data['operation_key'])->first();
+            if ($existing) {
+                if ($existing->cash_session_id !== $id || $existing->type !== $data['type'] || $existing->amount_cents !== $request->amountCents() || $existing->description !== $data['description']) {
+                    throw ValidationException::withMessages(['movement' => 'Esta operação já foi registrada com outros dados. Atualize a página.']);
+                }
+
+                return;
+            }
+            DB::affectingStatement('INSERT INTO cash_movements (cash_session_id, operation_key, type, amount_cents, description, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (operation_key) DO NOTHING', [$id, $data['operation_key'], $data['type'], $request->amountCents(), $data['description'], now(), now()]);
+        });
+
+        return redirect()->route('cash-sessions.index')->with('status', 'Movimentação registrada.');
     }
 
     public function store(CashAmountRequest $request): RedirectResponse
@@ -40,7 +64,7 @@ class CashSessionController extends Controller
             $session = DB::table('cash_sessions')->where('id', $id)->first();
             $cashSales = $this->payments($id)->where('code', 'cash')->sum('gross_cents');
             DB::table('cash_sessions')->where('id', $id)->update([
-                'status' => 'closed', 'expected_cash_cents' => $session->opening_cash_cents + $cashSales,
+                'status' => 'closed', 'expected_cash_cents' => $session->opening_cash_cents + $cashSales + $this->movementBalance($this->movements($id)),
                 'counted_cash_cents' => $request->amountCents(), 'closed_at' => now(), 'updated_at' => now(),
             ]);
         });
@@ -53,8 +77,19 @@ class CashSessionController extends Controller
         $session = DB::table('cash_sessions')->where('id', $id)->where('status', 'closed')->first();
         abort_unless($session, 404);
         $payments = $this->payments($id);
+        $movements = $this->movements($id);
 
-        return view('cash-sessions.show', compact('session', 'payments'));
+        return view('cash-sessions.show', compact('session', 'payments', 'movements'));
+    }
+
+    private function movements(int $id): Collection
+    {
+        return DB::table('cash_movements')->where('cash_session_id', $id)->orderBy('id')->get();
+    }
+
+    private function movementBalance(Collection $movements): int
+    {
+        return (int) $movements->sum(fn ($movement) => $movement->type === 'deposit' ? $movement->amount_cents : -$movement->amount_cents);
     }
 
     private function payments(int $id): Collection

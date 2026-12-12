@@ -13,7 +13,15 @@
 <p>{{ $payment->payment_method_name }} — {{ $money($payment->gross_cents) }} — taxas {{ $money($payment->fees_cents) }} — líquido {{ $money($payment->gross_cents - $payment->fees_cents) }}</p>
 @empty <p>Nenhuma venda finalizada neste caixa.</p> @endforelse
 <p><strong>Dinheiro esperado: {{ $money($expected) }}</strong></p>
-<p>O valor esperado soma o fundo inicial e as vendas em dinheiro. Retiradas e despesas ainda não são incluídas automaticamente.</p>
+<p>O valor esperado considera o fundo inicial, as vendas em dinheiro e as movimentações registradas. Despesas não são incluídas automaticamente.</p>
+<h3>Registrar movimentação em dinheiro</h3>
+<form class="product-form" method="post" action="{{ route('cash-sessions.movements.store', $session->id) }}">@csrf
+<input type="hidden" name="operation_key" value="{{ old('operation_key', (string) \Illuminate\Support\Str::uuid()) }}">
+<label class="product-form__field">Tipo <select name="type"><option value="deposit" @selected(old('type') === 'deposit')>Entrada</option><option value="withdrawal" @selected(old('type') === 'withdrawal')>Retirada</option></select></label>
+<label class="product-form__field">Valor em reais <input name="movement_amount" inputmode="decimal" required placeholder="0,00" value="{{ old('movement_amount') }}"></label>
+<label class="product-form__field">Descrição <input name="description" maxlength="255" required value="{{ old('description') }}"></label>
+<button type="submit">Registrar movimentação</button></form>
+@include('cash-sessions.movements')
 <form class="product-form" method="post" action="{{ route('cash-sessions.close', $session->id) }}">@csrf
 <label class="product-form__field">Dinheiro contado em reais <input name="amount" inputmode="decimal" required placeholder="0,00" value="{{ old('amount') }}"></label>
 <button type="submit">Fechar caixa</button></form>
