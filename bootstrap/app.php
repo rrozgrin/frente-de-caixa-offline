@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\LockApplicationDuringRestore;
+use App\Http\Middleware\RestrictLocalAccess;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
+        $middleware->append(RestrictLocalAccess::class);
         $middleware->append(LockApplicationDuringRestore::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
