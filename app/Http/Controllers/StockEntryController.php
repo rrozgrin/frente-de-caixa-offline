@@ -10,6 +10,16 @@ use Illuminate\View\View;
 
 class StockEntryController extends Controller
 {
+    public function index(Product $product): View
+    {
+        $entries = DB::table('stock_entries')
+            ->where('product_id', $product->id)
+            ->orderByDesc('id')
+            ->simplePaginate(20);
+
+        return view('products.stock-history', compact('product', 'entries'));
+    }
+
     public function create(Product $product): View
     {
         return view('products.stock-entry', compact('product'));

@@ -10,6 +10,21 @@ class StockEntryTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_history_shows_only_entries_for_the_selected_product(): void
+    {
+        $product = Product::factory()->create(['name' => 'Carne']);
+        $other = Product::factory()->create();
+        $this->post(route('stock-entries.store', $product), ['quantity' => 3, 'unit_cost' => '4,50', 'origin' => 'purchase']);
+        $this->post(route('stock-entries.store', $other), ['quantity' => 9, 'unit_cost' => '7,00', 'origin' => 'production']);
+
+        $this->get(route('stock-entries.index', $product))
+            ->assertOk()
+            ->assertSee('Carne')
+            ->assertSee('Compra')
+            ->assertSee('13,50')
+            ->assertDontSee('Produção própria');
+    }
+
     public function test_entries_update_stock_and_preserve_cost_and_origin(): void
     {
         $product = Product::factory()->create();
