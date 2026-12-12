@@ -102,6 +102,24 @@
         }).finally(() => { pending--; cancel.disabled = pending > 0 || uncertain; finalizeButton.disabled = pending > 0 || uncertain; });
     }
 
+    search.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' || event.isComposing) return;
+        event.preventDefault();
+        const code = search.value.trim();
+        if (!code || uncertain) return;
+
+        const cards = Array.from(container.querySelectorAll('[data-product-id][data-available="1"]'));
+        const card = cards.find((item) => item.dataset.barcode === code)
+            || cards.find((item) => item.dataset.internalCode === code);
+        if (!card) {
+            error.textContent = 'Nenhum produto disponível com esse código.';
+            return;
+        }
+        enqueue(card, (previous) => previous + 1);
+        search.value = '';
+        search.dispatchEvent(new Event('input'));
+    });
+
     container.addEventListener('click', (event) => {
         const button = event.target.closest('[data-change]');
         if (!button) return;

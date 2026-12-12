@@ -22,10 +22,10 @@
                 <h2 id="products-title">Produtos</h2>
                 <label class="checkout__search-label" for="sale-search">Buscar por nome ou código</label>
                 <input class="checkout__search" id="sale-search" type="search" placeholder="Nome, código interno ou código de barras" data-sale-search>
-                <p class="checkout__hint">Selecione a quantidade para adicionar à venda.</p>
+                <p class="checkout__hint">Selecione a quantidade ou digite um código e pressione Enter para adicionar uma unidade.</p>
                 <div class="sale-products" data-sale-products tabindex="0" role="region" aria-label="Lista de produtos">
                     @forelse ($products as $product)
-                        <div class="sale-product" data-product-id="{{ $product->id }}" data-search="{{ $product->name }} {{ $product->internal_code }} {{ $product->barcode }}" data-url="{{ route('sales.items.update', [$sale, $product]) }}">
+                        <div class="sale-product" data-product-id="{{ $product->id }}" data-search="{{ $product->name }} {{ $product->internal_code }} {{ $product->barcode }}" data-barcode="{{ $product->barcode }}" data-internal-code="{{ $product->internal_code }}" data-available="{{ $product->active && $product->stock_quantity > 0 ? '1' : '0' }}" data-url="{{ route('sales.items.update', [$sale, $product]) }}">
                             <strong class="sale-product__name">{{ $product->name }}</strong>
                             @if ($product->internal_code) <span class="sale-product__code">Código {{ $product->internal_code }}</span> @endif
                             @if (! $product->active || $product->stock_quantity < 1) <p>Produto indisponível. Remova-o da venda.</p> @endif
