@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CashMovementReportController;
 use App\Http\Controllers\CashSessionController;
 use App\Http\Controllers\DatabaseBackupController;
 use App\Http\Controllers\ExpenseController;
@@ -27,6 +28,7 @@ Route::post('/sales/{sale}/finalize', [SaleController::class, 'finalize'])->name
 Route::get('/sale-history', [SaleHistoryController::class, 'index'])->name('sale-history.index');
 Route::get('/sale-history/{sale}', [SaleHistoryController::class, 'show'])->name('sale-history.show');
 Route::get('/reports/financial', [FinancialReportController::class, 'index'])->name('reports.financial');
+Route::get('/reports/cash-movements', [CashMovementReportController::class, 'index'])->name('reports.cash-movements');
 Route::get('/backups', [DatabaseBackupController::class, 'index'])->name('backups.index');
 Route::post('/backups', [DatabaseBackupController::class, 'store'])->name('backups.store');
 Route::get('/backups/{name}/download', [DatabaseBackupController::class, 'download'])->name('backups.download');

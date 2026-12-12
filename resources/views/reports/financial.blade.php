@@ -2,6 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Relatório financeiro</title><link rel="stylesheet" href="{{ asset('css/app.css') }}"></head>
 <body><main class="products">
 <h1>Relatório financeiro</h1>
+<p><a href="{{ route('reports.cash-movements') }}">Ver movimentações em dinheiro</a></p>
 <p><a href="{{ url('/') }}">Voltar ao início</a></p>
 @if ($errors->any()) <div role="alert"><p>Informe um período válido com data inicial e final.</p></div> @endif
 <form class="product-form" method="get" action="{{ route('reports.financial') }}">
