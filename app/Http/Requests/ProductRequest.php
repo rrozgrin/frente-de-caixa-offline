@@ -16,6 +16,7 @@ class ProductRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'internal_code' => ['nullable', 'string', 'max:64', Rule::unique('products', 'internal_code')->ignore($this->route('product'))],
             'barcode' => ['nullable', 'string', 'max:255', Rule::unique('products', 'barcode')->ignore($this->route('product'))],
             'price' => ['required', 'regex:/^[0-9]{1,7}([,.][0-9]{1,2})?$/'],
             'active' => ['required', 'boolean'],

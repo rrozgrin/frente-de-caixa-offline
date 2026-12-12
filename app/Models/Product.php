@@ -11,5 +11,5 @@ class Product extends Model
     /** @use HasFactory<ProductFactory> */
     use HasFactory;
 
-    protected $fillable = ['name', 'barcode', 'price_cents', 'active', 'display_order'];
+    protected $fillable = ['name', 'internal_code', 'barcode', 'price_cents', 'active', 'display_order'];
 }

@@ -10,6 +10,22 @@ class ProductTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_internal_code_is_optional_unique_and_can_be_kept_on_edit(): void
+    {
+        $data = ['name' => 'Carne', 'internal_code' => '001', 'price' => '8,50', 'active' => '1', 'display_order' => '0'];
+        $this->post(route('products.store'), $data)->assertSessionHasNoErrors();
+        $product = Product::firstOrFail();
+        $this->assertSame('001', $product->internal_code);
+        $this->put(route('products.update', $product), $data)->assertSessionHasNoErrors();
+        $this->post(route('products.store'), $data)->assertSessionHasErrors('internal_code');
+
+        $data['internal_code'] = '';
+        $this->post(route('products.store'), $data)->assertSessionHasNoErrors();
+        $this->post(route('products.store'), $data)->assertSessionHasNoErrors();
+        $this->get(route('products.index'))->assertSee('001');
+        $this->assertDatabaseCount('products', 3);
+    }
+
     public function test_product_can_be_created_and_updated(): void
     {
         $data = ['name' => 'Carne', 'barcode' => '00123', 'price' => '8,50', 'active' => '1', 'display_order' => '2'];

@@ -5,6 +5,7 @@
 <form class="product-form" method="post" action="{{ $product->exists ? route('products.update', $product) : route('products.store') }}">
 @csrf @if ($product->exists) @method('PUT') @endif
 <label class="product-form__field">Nome <input name="name" required maxlength="255" value="{{ old('name', $product->name) }}"></label>
+<label class="product-form__field">Código interno (opcional) <input name="internal_code" maxlength="64" value="{{ old('internal_code', $product->internal_code) }}"></label>
 <label class="product-form__field">Código de barras <input name="barcode" maxlength="255" value="{{ old('barcode', $product->barcode) }}"></label>
 <label class="product-form__field">Preço em reais <input name="price" inputmode="decimal" required placeholder="8,50" value="{{ old('price', $product->exists ? intdiv($product->price_cents, 100).','.str_pad((string) ($product->price_cents % 100), 2, '0', STR_PAD_LEFT) : '') }}"></label>
 <label class="product-form__field">Ordem de exibição <input type="number" name="display_order" min="0" max="1000000" required value="{{ old('display_order', $product->display_order ?? 0) }}"></label>

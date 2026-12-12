@@ -5,6 +5,6 @@
 <a href="{{ route('products.create') }}">Cadastrar produto</a>
 <ul class="products__list">
 @forelse ($products as $product)
-<li class="products__item"><a href="{{ route('products.edit', $product) }}">{{ $product->name }}</a> — R$ {{ number_format(intdiv($product->price_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($product->price_cents % 100), 2, '0', STR_PAD_LEFT) }} — {{ $product->active ? 'Ativo' : 'Inativo' }} — Estoque: {{ $product->stock_quantity }} — <a href="{{ route('stock-entries.create', $product) }}">Registrar entrada</a> — <a href="{{ route('stock-entries.index', $product) }}">Histórico de entradas</a></li>
+<li class="products__item"><a href="{{ route('products.edit', $product) }}">{{ $product->name }}</a> @if ($product->internal_code !== null) — Código: {{ $product->internal_code }} @endif — R$ {{ number_format(intdiv($product->price_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($product->price_cents % 100), 2, '0', STR_PAD_LEFT) }} — {{ $product->active ? 'Ativo' : 'Inativo' }} — Estoque: {{ $product->stock_quantity }} — <a href="{{ route('stock-entries.create', $product) }}">Registrar entrada</a> — <a href="{{ route('stock-entries.index', $product) }}">Histórico de entradas</a></li>
 @empty <li>Nenhum produto cadastrado.</li> @endforelse
 </ul></main></body></html>
