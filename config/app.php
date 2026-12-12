@@ -67,6 +67,8 @@ return [
 
     'timezone' => 'UTC',
 
+    'report_timezone' => env('REPORT_TIMEZONE', 'America/Sao_Paulo'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

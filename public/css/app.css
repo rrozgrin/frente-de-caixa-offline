@@ -247,7 +247,8 @@ button {
 }
 
 .product-form__field input,
-.product-form__field select {
+.product-form__field select,
+.product-form__field textarea {
     padding: 0.6rem;
     font: inherit;
     color: var(--color-ink);

@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SaleController;
+use App\Http\Controllers\SaleHistoryController;
 use App\Http\Controllers\StockEntryController;
 use App\Http\Controllers\StockLossController;
 use Illuminate\Support\Facades\Route;
@@ -19,8 +21,11 @@ Route::post('/sales', [SaleController::class, 'store'])->name('sales.store');
 Route::put('/sales/{sale}/items/{product}', [SaleController::class, 'updateItem'])->name('sales.items.update');
 Route::post('/sales/{sale}/cancel', [SaleController::class, 'cancel'])->name('sales.cancel');
 Route::post('/sales/{sale}/finalize', [SaleController::class, 'finalize'])->name('sales.finalize');
+Route::get('/sale-history', [SaleHistoryController::class, 'index'])->name('sale-history.index');
+Route::get('/sale-history/{sale}', [SaleHistoryController::class, 'show'])->name('sale-history.show');
 
 Route::resource('products', ProductController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+Route::resource('expenses', ExpenseController::class)->only(['index', 'create', 'store', 'edit', 'update']);
 Route::get('/products/{product}/stock-entries', [StockEntryController::class, 'index'])->name('stock-entries.index');
 Route::get('/products/{product}/stock-entries/create', [StockEntryController::class, 'create'])->name('stock-entries.create');
 Route::post('/products/{product}/stock-entries', [StockEntryController::class, 'store'])->name('stock-entries.store');
