@@ -1,7 +1,38 @@
 :root {
+    --color-brand: #efb51e;
+    --color-brand-dark: #795600;
+    --color-ink: #29252a;
+    --color-background: #fbf8ef;
+    --color-surface: #ffffff;
+    --color-border: #a79b83;
     font-family: system-ui, sans-serif;
-    color: #28221e;
-    background-color: #faf7f2;
+    color: var(--color-ink);
+    background-color: var(--color-background);
+}
+
+body {
+    margin: 0;
+    border-top: 0.6rem solid var(--color-brand);
+}
+
+a {
+    color: #584000;
+}
+
+:focus-visible {
+    outline: 3px solid var(--color-brand-dark);
+    outline-offset: 3px;
+}
+
+button {
+    padding: 0.7rem 1.2rem;
+    border: 1px solid var(--color-brand-dark);
+    border-radius: 0.35rem;
+    background: var(--color-brand);
+    color: var(--color-ink);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
 }
 
 .welcome {
@@ -16,4 +47,31 @@
 
 .welcome__message {
     line-height: 1.5;
+}
+
+.products {
+    max-width: 48rem;
+    margin: 3rem auto;
+    padding: 0 1.5rem;
+}
+
+.products__item {
+    margin: 1rem 0;
+}
+
+.product-form__field {
+    display: grid;
+    gap: 0.4rem;
+    margin: 1rem 0;
+    max-width: 24rem;
+}
+
+.product-form__field input,
+.product-form__field select {
+    padding: 0.6rem;
+    font: inherit;
+    color: var(--color-ink);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 0.3rem;
 }

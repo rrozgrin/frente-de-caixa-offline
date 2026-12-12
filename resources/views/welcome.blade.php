@@ -10,6 +10,7 @@
     <main class="welcome">
         <h1 class="welcome__title">La Salteñita</h1>
         <p class="welcome__message">O ponto de venda está em desenvolvimento.</p>
+        <a href="{{ route('products.index') }}">Produtos</a>
     </main>
 </body>
 </html>
