@@ -124,13 +124,13 @@ class CashSessionController extends Controller
             ->leftJoin('cash_movement_reversals as reversal', 'reversal.reversal_movement_id', '=', 'cash_movements.id')
             ->leftJoin('expense_payments', 'expense_payments.cash_movement_id', '=', 'cash_movements.id')
             ->where('cash_movements.cash_session_id', $id)
-            ->select('cash_movements.*', 'reversed.reversal_movement_id as reversed_by_id', 'reversal.original_movement_id as reverses_id', 'expense_payments.expense_id as linked_expense_id')
+            ->select('cash_movements.*', 'reversed.reversal_movement_id as reversed_by_id', 'reversal.original_movement_id as reverses_id', 'expense_payments.expense_id as linked_expense_id', 'expense_payments.voided_at as expense_voided_at')
             ->orderBy('cash_movements.id')->get();
     }
 
     private function movementBalance(Collection $movements): int
     {
-        return (int) $movements->sum(fn ($movement) => $movement->type === 'deposit' ? $movement->amount_cents : -$movement->amount_cents);
+        return (int) $movements->sum(fn ($movement) => $movement->expense_voided_at !== null ? 0 : ($movement->type === 'deposit' ? $movement->amount_cents : -$movement->amount_cents));
     }
 
     private function payments(int $id): Collection

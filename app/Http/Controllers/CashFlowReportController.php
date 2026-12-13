@@ -28,7 +28,7 @@ class CashFlowReportController extends Controller
                 ->join('sales', 'sales.id', '=', 'sale_payments.sale_id')->where('sales.status', 'finalized')
                 ->where('receivables.received_on', '>=', $start)->where('receivables.received_on', '<=', $end)
                 ->selectRaw('COALESCE(SUM(sale_payments.amount_cents - sale_payments.fee_cents), 0) AS total')->value('total');
-            $expenses = (int) DB::table('expense_payments')->where('paid_on', '>=', $start)->where('paid_on', '<=', $end)->sum('amount_cents');
+            $expenses = (int) DB::table('expense_payments')->whereNull('voided_at')->where('paid_on', '>=', $start)->where('paid_on', '<=', $end)->sum('amount_cents');
             $manual = DB::table('cash_movements')->where('created_at', '>=', $from)->where('created_at', '<', $until)
                 ->whereNotExists(fn (Builder $query) => $query->selectRaw('1')->from('expense_payments')->whereColumn('expense_payments.cash_movement_id', 'cash_movements.id'));
             $deposits = (int) (clone $manual)->where('type', 'deposit')->sum('amount_cents');

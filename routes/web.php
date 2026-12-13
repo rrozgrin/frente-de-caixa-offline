@@ -55,6 +55,9 @@ Route::get('/cash-sessions/{id}', [CashSessionController::class, 'show'])->where
 Route::resource('products', ProductController::class)->only(['index', 'create', 'store', 'edit', 'update']);
 Route::resource('expenses', ExpenseController::class)->only(['index', 'create', 'store', 'edit', 'update']);
 Route::post('/expenses/{expense}/settle', [ExpenseController::class, 'settle'])->name('expenses.settle');
+Route::post('/expenses/{expense}/payments/{payment}/undo', [ExpenseController::class, 'undoSettlement'])->whereNumber('payment')->name('expenses.payments.undo');
+Route::put('/expenses/{expense}/payments/{payment}', [ExpenseController::class, 'correctSettlement'])->whereNumber('payment')->name('expenses.payments.correct');
+Route::post('/expenses/{expense}/payments/{payment}/restore', [ExpenseController::class, 'restoreSettlement'])->whereNumber('payment')->name('expenses.payments.restore');
 Route::get('/products/{product}/stock-entries', [StockEntryController::class, 'index'])->name('stock-entries.index');
 Route::get('/products/{product}/stock-entries/create', [StockEntryController::class, 'create'])->name('stock-entries.create');
 Route::get('/products/{product}/stock-entries/{entry}/edit', [StockEntryController::class, 'edit'])->whereNumber('entry')->name('stock-entries.edit');

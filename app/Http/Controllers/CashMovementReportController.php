@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\FinancialReportRequest;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -25,7 +26,8 @@ class CashMovementReportController extends Controller
                 ->join('payment_methods', 'payment_methods.id', '=', 'sale_payments.payment_method_id')
                 ->where('sales.status', 'finalized')->where('payment_methods.code', 'cash')
                 ->where('sales.finalized_at', '>=', $from)->where('sales.finalized_at', '<', $until);
-            $manual = DB::table('cash_movements')->where('created_at', '>=', $from)->where('created_at', '<', $until);
+            $manual = DB::table('cash_movements')->where('created_at', '>=', $from)->where('created_at', '<', $until)
+                ->whereNotExists(fn (Builder $query) => $query->selectRaw('1')->from('expense_payments')->whereColumn('expense_payments.cash_movement_id', 'cash_movements.id')->whereNotNull('expense_payments.voided_at'));
             $salesTotal = (int) (clone $cashSales)->sum('sale_payments.amount_cents');
             $deposits = (int) (clone $manual)->where('type', 'deposit')->sum('amount_cents');
             $withdrawals = (int) (clone $manual)->where('type', 'withdrawal')->sum('amount_cents');
