@@ -92,4 +92,24 @@ class SplitPaymentTest extends TestCase
         $this->assertSame(2, DB::table('sale_payments')->where('sale_id', $sale->id)->where('amount_cents', 50)->where('fee_cents', 1)->count());
         $this->assertDatabaseCount('receivables', 2);
     }
+
+    public function test_payment_drawer_restores_parts_after_server_rejects_total(): void
+    {
+        $product = Product::factory()->create(['price_cents' => 5000, 'stock_quantity' => 1]);
+        $this->post(route('sales.store'));
+        $sale = Sale::firstOrFail();
+        $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1])->assertOk();
+
+        $this->from(route('sales.index'))->post(route('sales.finalize', $sale), ['payments' => [
+            ['payment_method' => 'cash', 'amount' => '20,00', 'received_amount' => '25,00'],
+            ['payment_method' => 'pix', 'amount' => '29,00'],
+        ]])->assertRedirect(route('sales.index'))->assertSessionHasErrors('payments');
+
+        $this->get(route('sales.index'))->assertOk()
+            ->assertSee('data-reopen="1"', false)
+            ->assertSee('data-method="cash" data-amount="20,00" data-received="25,00"', false)
+            ->assertSee('data-method="pix" data-amount="29,00"', false);
+        $this->assertDatabaseHas('sales', ['id' => $sale->id, 'status' => 'open']);
+        $this->assertDatabaseCount('sale_payments', 0);
+    }
 }

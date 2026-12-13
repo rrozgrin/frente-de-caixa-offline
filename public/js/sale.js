@@ -11,73 +11,151 @@
     const clearButton = document.querySelector('[data-clear-sale-button]');
     const finalizeForm = document.querySelector('[data-finalize-form]');
     const finalizeButton = document.querySelector('[data-finalize-button]');
-    const paymentRows = document.querySelector('[data-payment-rows]');
-    const paymentTemplate = document.querySelector('[data-payment-template]');
+    const paymentDialog = document.querySelector('[data-payment-dialog]');
+    const openPayment = document.querySelector('[data-open-payment]');
+    const closePayment = document.querySelector('[data-close-payment]');
+    const method = document.querySelector('[data-payment-method]');
+    const amountInput = document.querySelector('[data-payment-amount]');
+    const cashField = document.querySelector('[data-cash-field]');
+    const cashInput = document.querySelector('[data-cash-input]');
+    const changePreview = document.querySelector('[data-change-preview]');
     const addPayment = document.querySelector('[data-add-payment]');
+    const paymentList = document.querySelector('[data-payment-list]');
+    const paymentEmpty = document.querySelector('[data-payment-empty]');
+    const paymentError = document.querySelector('[data-payment-error]');
     const paymentSummary = document.querySelector('[data-payment-summary]');
+    const paymentSum = document.querySelector('[data-payment-sum]');
+    const paymentSaleTotal = document.querySelector('[data-payment-sale-total]');
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
     const formatMoney = (cents) => `R$ ${(cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    let queue = Promise.resolve();
-    let pending = 0;
-    let uncertain = false;
-    let saleTotal = Number(total.dataset.cents);
-
-    let nextPaymentIndex = paymentRows.querySelectorAll('[data-payment-row]').length;
+    const inputMoney = (cents) => `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, '0')}`;
     const parseMoney = (value) => {
         const match = value.trim().match(/^(\d{1,10})(?:[,.](\d{1,2}))?$/);
         return match ? Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0')) : null;
     };
-    const updatePayments = () => {
-        const rows = Array.from(paymentRows.querySelectorAll('[data-payment-row]'));
-        let sum = 0;
-        let complete = true;
-        rows.forEach((row) => {
-            const cash = row.querySelector('[data-payment-method]').value === 'cash';
-            const field = row.querySelector('[data-cash-field]');
-            const input = row.querySelector('[data-cash-input]');
-            const amountInput = row.querySelector('[data-payment-amount]');
-            const preview = row.querySelector('[data-change-preview]');
-            const amount = rows.length === 1 && !amountInput.value.trim() ? saleTotal : parseMoney(amountInput.value);
-            const received = parseMoney(input.value);
-            field.hidden = !cash;
-            input.disabled = !cash;
-            input.required = cash;
-            amountInput.required = rows.length > 1;
-            row.querySelector('[data-remove-payment]').hidden = rows.length === 1;
-            preview.textContent = !cash || amount === null || received === null ? '' :
-                (received < amount ? 'Valor recebido insuficiente.' : `Troco: ${formatMoney(received - amount)}`);
-            if (amount === null) complete = false;
-            else sum += amount;
-        });
-        if (rows.length === 1 || !complete) paymentSummary.textContent = '';
-        else if (sum === saleTotal) paymentSummary.textContent = 'Valores dos pagamentos conferem com o total.';
-        else if (sum < saleTotal) paymentSummary.textContent = `Falta informar: ${formatMoney(saleTotal - sum)}`;
-        else paymentSummary.textContent = `Valor excedente: ${formatMoney(sum - saleTotal)}`;
+    let queue = Promise.resolve();
+    let pending = 0;
+    let uncertain = false;
+    let submitting = false;
+    let saleTotal = Number(total.dataset.cents);
+    let payments = [];
+
+    const paymentTotal = () => payments.reduce((sum, payment) => sum + payment.amount, 0);
+    const updateDraft = () => {
+        const isCash = method.value === 'cash';
+        cashField.hidden = !isCash;
+        const amount = parseMoney(amountInput.value);
+        const received = parseMoney(cashInput.value);
+        changePreview.textContent = !isCash || amount === null || received === null ? '' :
+            (received < amount ? 'Valor recebido insuficiente.' : `Troco: ${formatMoney(received - amount)}`);
     };
-    paymentRows.addEventListener('input', updatePayments);
-    paymentRows.addEventListener('change', updatePayments);
-    paymentRows.addEventListener('click', (event) => {
-        const button = event.target.closest('[data-remove-payment]');
-        if (!button || paymentRows.querySelectorAll('[data-payment-row]').length <= 1) return;
-        button.closest('[data-payment-row]').remove();
+    const updatePayments = () => {
+        const sum = paymentTotal();
+        const invalidCash = payments.some((payment) => payment.received !== null && payment.received < payment.amount);
+        paymentSaleTotal.textContent = formatMoney(saleTotal);
+        paymentSum.textContent = formatMoney(sum);
+        paymentEmpty.hidden = payments.length > 0;
+        paymentSummary.textContent = invalidCash ? 'Revise o valor recebido em dinheiro.' : sum === saleTotal && payments.length > 0 ? 'Pagamento completo.' :
+            (sum > saleTotal ? `Valor excedente: ${formatMoney(sum - saleTotal)}` : `Falta pagar: ${formatMoney(saleTotal - sum)}`);
+        finalizeButton.disabled = pending > 0 || uncertain || submitting || invalidCash || payments.length === 0 || sum !== saleTotal;
+        updateDraft();
+    };
+    const renderPayments = () => {
+        paymentList.replaceChildren(...payments.map((payment, index) => {
+            const row = document.createElement('tr');
+            const methodCell = document.createElement('td');
+            const amountCell = document.createElement('td');
+            const receivedCell = document.createElement('td');
+            const changeCell = document.createElement('td');
+            const actionCell = document.createElement('td');
+            methodCell.textContent = payment.label;
+            amountCell.textContent = formatMoney(payment.amount);
+            receivedCell.textContent = payment.received === null ? '—' : formatMoney(payment.received);
+            changeCell.textContent = payment.received === null ? '—' : payment.received < payment.amount ? 'Insuficiente' : formatMoney(payment.received - payment.amount);
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'payment-drawer__remove';
+            remove.textContent = 'Remover';
+            remove.setAttribute('aria-label', `Remover pagamento ${payment.label} de ${formatMoney(payment.amount)}`);
+            remove.addEventListener('click', () => {
+                payments.splice(index, 1);
+                renderPayments();
+            });
+            actionCell.append(remove);
+            row.append(methodCell, amountCell, receivedCell, changeCell, actionCell);
+            const values = { payment_method: payment.method, amount: inputMoney(payment.amount) };
+            if (payment.received !== null) values.received_amount = inputMoney(payment.received);
+            Object.entries(values).forEach(([key, value]) => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = `payments[${index}][${key}]`;
+                input.value = value;
+                actionCell.append(input);
+            });
+            return row;
+        }));
         updatePayments();
+    };
+    document.querySelectorAll('[data-restored-payment]').forEach((row, index, all) => {
+        const option = Array.from(method.options).find((item) => item.value === row.dataset.method);
+        const amount = row.dataset.amount === '' && all.length === 1 ? saleTotal : parseMoney(row.dataset.amount);
+        const received = row.dataset.method === 'cash' ? parseMoney(row.dataset.received) : null;
+        if (option && amount !== null && (row.dataset.method !== 'cash' || received !== null)) {
+            payments.push({ method: option.value, label: option.textContent, amount, received });
+        } else {
+            paymentError.hidden = false;
+            paymentError.textContent = 'Confira e adicione novamente os pagamentos com dados inválidos.';
+        }
+    });
+    renderPayments();
+    method.addEventListener('change', updateDraft);
+    amountInput.addEventListener('input', updateDraft);
+    cashInput.addEventListener('input', updateDraft);
+    openPayment.addEventListener('click', () => {
+        if (pending > 0 || uncertain || submitting) return;
+        const remaining = saleTotal - paymentTotal();
+        if (!amountInput.value && remaining >= 0) amountInput.value = inputMoney(remaining);
+        updatePayments();
+        paymentDialog.showModal();
+        method.focus();
+    });
+    closePayment.addEventListener('click', () => paymentDialog.close());
+    paymentDialog.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && (event.target === amountInput || event.target === cashInput || event.target === method)) {
+            event.preventDefault();
+            addPayment.click();
+        }
     });
     addPayment.addEventListener('click', () => {
-        const fragment = paymentTemplate.content.cloneNode(true);
-        fragment.querySelectorAll('[name]').forEach((field) => {
-            field.name = field.name.replace('__INDEX__', String(nextPaymentIndex));
-        });
-        nextPaymentIndex++;
-        paymentRows.append(fragment);
-        updatePayments();
+        const amount = parseMoney(amountInput.value);
+        const received = method.value === 'cash' ? parseMoney(cashInput.value) : null;
+        let message = '';
+        if (amount === null) message = 'Informe um valor válido para esta parte.';
+        else if (paymentTotal() + amount > saleTotal) message = 'O valor ultrapassa o total da venda.';
+        else if (method.value === 'cash' && (received === null || received < amount)) message = 'Informe o valor recebido em dinheiro, igual ou maior que esta parte.';
+        if (message) {
+            paymentError.textContent = message;
+            paymentError.hidden = false;
+            return;
+        }
+        paymentError.hidden = true;
+        payments.push({ method: method.value, label: method.selectedOptions[0].textContent, amount, received });
+        amountInput.value = '';
+        cashInput.value = '';
+        renderPayments();
+        const remaining = saleTotal - paymentTotal();
+        if (remaining > 0) amountInput.value = inputMoney(remaining);
+        updateDraft();
     });
-    updatePayments();
+    if (paymentDialog.dataset.reopen === '1') paymentDialog.showModal();
     finalizeForm.addEventListener('submit', (event) => {
-        if (pending > 0 || uncertain) {
+        if (pending > 0 || uncertain || submitting || payments.length === 0 || paymentTotal() !== saleTotal || payments.some((payment) => payment.received !== null && payment.received < payment.amount)) {
             event.preventDefault();
             return;
         }
+        submitting = true;
         finalizeButton.disabled = true;
+        openPayment.disabled = true;
         cancel.disabled = true;
         clearButton.disabled = true;
         container.querySelectorAll('button, input').forEach((control) => { control.disabled = true; });
@@ -89,6 +167,7 @@
         }
         clearButton.disabled = true;
         finalizeButton.disabled = true;
+        openPayment.disabled = true;
         cancel.disabled = true;
         container.querySelectorAll('button, input').forEach((control) => { control.disabled = true; });
     });
@@ -112,6 +191,7 @@
         saving.hidden = false;
         cancel.disabled = true;
         clearButton.disabled = true;
+        openPayment.disabled = true;
         finalizeButton.disabled = true;
         queue = queue.then(async () => {
             if (uncertain) return;
@@ -164,7 +244,7 @@
                     error.textContent = `${failure.message} Confira a venda antes de continuar.`;
                 }
             }
-        }).finally(() => { pending--; saving.hidden = pending === 0; cancel.disabled = pending > 0 || uncertain; clearButton.disabled = pending > 0 || uncertain; finalizeButton.disabled = pending > 0 || uncertain; });
+        }).finally(() => { pending--; saving.hidden = pending === 0; cancel.disabled = pending > 0 || uncertain; clearButton.disabled = pending > 0 || uncertain; openPayment.disabled = pending > 0 || uncertain; updatePayments(); });
     }
 
     search.addEventListener('keydown', (event) => {

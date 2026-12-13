@@ -58,25 +58,13 @@
                     @endforeach
                 </ul>
                 <div class="checkout__total"><span>Total da venda</span><strong data-sale-total data-cents="{{ $sale->total_cents }}">R$ {{ number_format(intdiv($sale->total_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($sale->total_cents % 100), 2, '0', STR_PAD_LEFT) }}</strong></div>
-                <form class="product-form" method="post" action="{{ route('sales.finalize', $sale) }}" data-finalize-form>
-                    @csrf
-                    <h3 class="checkout__payment-title">Pagamento</h3>
-                    <p class="checkout__hint">Para dividir o pagamento, adicione as formas e informe o valor de cada parte. Com uma única forma, deixe o valor em branco para usar o total da venda.</p>
-                    @php($paymentRows = is_array(old('payments')) && count(old('payments')) ? old('payments') : [['payment_method' => 'cash']])
-                    <div data-payment-rows>
-                        @foreach ($paymentRows as $payment)
-                            @include('sales.payment-row', ['index' => $loop->index, 'payment' => is_array($payment) ? $payment : []])
-                        @endforeach
-                    </div>
-                    <template data-payment-template>@include('sales.payment-row', ['index' => '__INDEX__', 'payment' => []])</template>
-                    <button type="button" data-add-payment>Adicionar forma de pagamento</button>
-                    <p aria-live="polite" data-payment-summary></p>
-                    <button type="submit" data-finalize-button>Finalizar venda</button>
-                </form>
+                <button class="checkout__payment-button" type="button" data-open-payment>Ir para pagamento →</button>
+                <noscript>Ative o JavaScript para registrar o pagamento.</noscript>
                 <form method="post" action="{{ route('sales.clear', $sale) }}" data-clear-sale-form>@csrf<button class="checkout__clear" type="submit" data-clear-sale-button>Limpar e recomeçar venda</button></form>
                 <form method="post" action="{{ route('sales.cancel', $sale) }}">@csrf<button class="checkout__cancel" type="submit">Cancelar venda</button></form>
             </section>
         </div>
+        @include('sales.payment-modal')
     @else
         <section class="checkout__panel checkout__start"><p class="checkout__eyebrow">PRONTO PARA COMEÇAR?</p><h2>Nenhuma venda aberta.</h2><p>Inicie uma venda para selecionar os produtos e registrar o pagamento.</p><form method="post" action="{{ route('sales.store') }}">@csrf<button type="submit">Iniciar venda →</button></form></section>
     @endif
