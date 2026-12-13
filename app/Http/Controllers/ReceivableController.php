@@ -47,4 +47,28 @@ class ReceivableController extends Controller
 
         return redirect()->route('receivables.index')->with('status', 'Recebimento baixado manualmente.');
     }
+
+    public function markPending(int $id): RedirectResponse
+    {
+        $updated = DB::table('receivables')->where('id', $id)->whereNotNull('received_on')->update([
+            'received_on' => null, 'settlement_type' => null, 'automatic_suspended' => true, 'updated_at' => now(),
+        ]);
+        if (! $updated) {
+            throw ValidationException::withMessages(['receivable' => 'O recebimento já está pendente ou não existe.']);
+        }
+
+        return redirect()->route('receivables.index')->with('status', 'Recebimento marcado como pendente. A baixa automática está suspensa para ele.');
+    }
+
+    public function resumeAutomatic(int $id): RedirectResponse
+    {
+        $updated = DB::table('receivables')->where('id', $id)->whereNull('received_on')->where('automatic_suspended', true)->update([
+            'automatic_suspended' => false, 'updated_at' => now(),
+        ]);
+        if (! $updated) {
+            throw ValidationException::withMessages(['receivable' => 'Não foi possível reativar a baixa automática.']);
+        }
+
+        return redirect()->route('receivables.index')->with('status', 'Baixa automática reativada. Recebimentos vencidos serão baixados ao atualizar a página.');
+    }
 }

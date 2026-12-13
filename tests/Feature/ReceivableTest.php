@@ -77,4 +77,38 @@ class ReceivableTest extends TestCase
         $this->assertDatabaseCount('receivables', 1);
         $this->assertDatabaseHas('receivables', ['due_on' => '2026-07-05', 'received_on' => '2026-07-05', 'settlement_type' => 'automatic']);
     }
+
+    public function test_automatic_receipt_can_be_marked_pending_and_manually_settled(): void
+    {
+        $this->travelTo(now()->setTimezone('UTC')->setDate(2026, 6, 5)->setTime(15, 0));
+        $product = Product::factory()->create(['price_cents' => 1000]);
+        $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 1, 'unit_cost' => '4']);
+        $this->post(route('sales.store'));
+        $sale = Sale::where('status', 'open')->firstOrFail();
+        $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1]);
+        $this->post(route('sales.finalize', $sale), ['payment_method' => 'pix']);
+        $receivable = DB::table('receivables')->first();
+        $this->assertSame('automatic', $receivable->settlement_type);
+        $this->post(route('receivables.pending', $receivable->id))->assertSessionHasNoErrors();
+        $this->get(route('receivables.check'))->assertNoContent();
+        $this->assertDatabaseHas('receivables', ['id' => $receivable->id, 'received_on' => null, 'automatic_suspended' => 1]);
+        $this->get(route('receivables.index'))->assertSee('Baixa automática suspensa para este recebimento.')->assertSee('Valor líquido pendente: R$ 10,00');
+        $this->post(route('receivables.settle', $receivable->id), ['received_on' => '2026-06-06'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('receivables', ['id' => $receivable->id, 'received_on' => '2026-06-06', 'settlement_type' => 'manual']);
+    }
+
+    public function test_automatic_settlement_can_be_reenabled_for_overdue_receivable(): void
+    {
+        $product = Product::factory()->create(['price_cents' => 1000]);
+        $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 1, 'unit_cost' => '4']);
+        $this->post(route('sales.store'));
+        $sale = Sale::where('status', 'open')->firstOrFail();
+        $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1]);
+        $this->post(route('sales.finalize', $sale), ['payment_method' => 'pix']);
+        $receivable = DB::table('receivables')->first();
+        $this->post(route('receivables.pending', $receivable->id))->assertSessionHasNoErrors();
+        $this->post(route('receivables.resume-automatic', $receivable->id))->assertSessionHasNoErrors();
+        $this->get(route('receivables.check'))->assertNoContent();
+        $this->assertDatabaseHas('receivables', ['id' => $receivable->id, 'received_on' => $receivable->due_on, 'automatic_suspended' => 0, 'settlement_type' => 'automatic']);
+    }
 }

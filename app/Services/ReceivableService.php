@@ -37,7 +37,7 @@ class ReceivableService
     public function settleDue(): void
     {
         $today = CarbonImmutable::now(config('app.report_timezone'))->toDateString();
-        $due = DB::table('receivables')->whereNull('received_on')->where('due_on', '<=', $today);
+        $due = DB::table('receivables')->whereNull('received_on')->where('automatic_suspended', false)->where('due_on', '<=', $today);
         if ((clone $due)->exists()) {
             $due->update(['received_on' => DB::raw('due_on'), 'settlement_type' => 'automatic', 'updated_at' => now()]);
         }

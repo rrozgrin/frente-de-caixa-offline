@@ -24,8 +24,13 @@
 <p>Valor líquido: {{ $money($receivable->amount_cents - $receivable->fee_cents) }} — Vencimento: {{ \Carbon\CarbonImmutable::parse($receivable->due_on)->format('d/m/Y') }}</p>
 @if ($receivable->received_on)
 <p>{{ $receivable->settlement_type === 'automatic' ? 'Baixa automática prevista' : 'Baixa manual' }} em {{ \Carbon\CarbonImmutable::parse($receivable->received_on)->format('d/m/Y') }}</p>
+<form method="post" action="{{ route('receivables.pending', $receivable->id) }}">@csrf <button type="submit">Marcar como pendente</button></form>
 @else
 <p>Pendente</p>
+@if ($receivable->automatic_suspended)
+<p>Baixa automática suspensa para este recebimento.</p>
+<form method="post" action="{{ route('receivables.resume-automatic', $receivable->id) }}">@csrf <button type="submit">Reativar baixa automática</button></form>
+@endif
 <form class="product-form" method="post" action="{{ route('receivables.settle', $receivable->id) }}">@csrf
 <label class="product-form__field">Data de recebimento <input type="date" name="received_on" required value="{{ \Carbon\CarbonImmutable::now(config('app.report_timezone'))->format('Y-m-d') }}"></label>
 <button type="submit">Dar baixa manual</button></form>

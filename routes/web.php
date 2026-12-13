@@ -36,6 +36,8 @@ Route::get('/receivables', [ReceivableController::class, 'index'])->name('receiv
 Route::get('/receivables/check', fn () => response()->noContent())->name('receivables.check');
 Route::put('/receivables/terms', [ReceivableController::class, 'updateTerms'])->name('receivables.terms');
 Route::post('/receivables/{id}/settle', [ReceivableController::class, 'settle'])->whereNumber('id')->name('receivables.settle');
+Route::post('/receivables/{id}/pending', [ReceivableController::class, 'markPending'])->whereNumber('id')->name('receivables.pending');
+Route::post('/receivables/{id}/resume-automatic', [ReceivableController::class, 'resumeAutomatic'])->whereNumber('id')->name('receivables.resume-automatic');
 Route::get('/reports/cash-movements', [CashMovementReportController::class, 'index'])->name('reports.cash-movements');
 Route::get('/reports/cash-flow', [CashFlowReportController::class, 'index'])->name('reports.cash-flow');
 Route::get('/backups', [DatabaseBackupController::class, 'index'])->name('backups.index');
