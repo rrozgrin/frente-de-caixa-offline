@@ -545,3 +545,28 @@ legend { padding: 0 0.4rem; font-weight: 700; }
 .data-table__status--canceled { background: #faece9; color: #8b3830; }
 .sales-history__pagination { display: flex; flex-wrap: wrap; gap: 1rem; }
 .sales-history__pagination a { font-weight: 650; }
+
+/* Detalhes da venda */
+.sale-detail { width: min(100%, 88rem); margin: 0 auto; padding: 2.25rem clamp(1.25rem, 3vw, 3rem) 4rem; }
+.sale-detail__header { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+.sale-detail__header h1 { margin: 0; font-size: clamp(2rem, 3vw, 2.8rem); }
+.sale-detail__back { display: inline-block; margin-bottom: 1.2rem; color: #786b50; font-size: 0.9rem; font-weight: 650; text-decoration: none; }
+.sale-detail__eyebrow { margin: 0 0 0.45rem; color: #92701c; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; }
+.sale-detail__date { margin: 0.55rem 0 0; color: var(--color-muted); }
+.sale-detail__summary { display: grid; gap: 0.3rem; padding: 1.4rem 1.6rem; border-radius: 0.8rem; background: #292720; color: #fff; }
+.sale-detail__summary span { color: #f8c54d; font-size: 0.85rem; font-weight: 700; }
+.sale-detail__summary strong { font-size: clamp(1.7rem, 2.5vw, 2.2rem); line-height: 1.2; }
+.sale-detail__summary small { color: #ddd6c7; font-size: 0.8rem; }
+.sale-detail__section { margin-top: 1.2rem; padding: clamp(1.25rem, 2.5vw, 2rem); border: 1px solid #e8e4dc; border-radius: 0.85rem; background: #fff; box-shadow: var(--shadow-soft); }
+.sale-detail__section-heading { margin-bottom: 1rem; }
+.sale-detail__section-heading h2 { margin: 0; font-size: 1.35rem; }
+.sale-detail__cost { color: #706a5e; font-size: 0.85rem; }
+.sale-detail__cost p { margin: 0.5rem 0; }
+.sale-detail__cost ul { margin: 0.35rem 0 0; padding-left: 1.2rem; }
+.sale-detail__note { padding: 0.9rem 1rem; border-radius: 0.6rem; background: #f7f3e9; color: #625b4e; }
+.sale-detail__section--danger { border-color: #ebd8d2; }
+.sale-detail__section--danger > p { max-width: 65rem; color: #655c55; }
+.sale-detail__confirmation { display: flex; align-items: flex-start; gap: 0.5rem; font-weight: 600; }
+.sale-detail__confirmation input { margin-top: 0.35rem; }
+.sale-detail__cancel { border-color: #9d3932; background: #a9443b; color: #fff; }
+.sale-detail__cancel:hover:not(:disabled) { background: #8e352f; }
