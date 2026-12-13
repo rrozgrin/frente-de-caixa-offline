@@ -1,4 +1,4 @@
-<header class="site-header">
+<header class="site-header {{ request()->is('/') ? '' : 'site-header--internal' }}">
     <div class="site-header__inner">
         <a class="site-header__brand" href="{{ url('/') }}" aria-label="La Salteñita, início">
             <img class="site-header__logo" src="{{ asset('images/la-saltenita-logo.png') }}" alt="La Salteñita Empanadas">
