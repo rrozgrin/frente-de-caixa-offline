@@ -3,6 +3,9 @@
     const error = document.querySelector('[data-sale-error]');
     const total = document.querySelector('[data-sale-total]');
     const list = document.querySelector('[data-sale-items]');
+    const emptySale = document.querySelector('[data-sale-empty]');
+    const itemCount = document.querySelector('[data-sale-count]');
+    const saving = document.querySelector('[data-sale-saving]');
     const cancel = document.querySelector('form[action$="/cancel"] button');
     const finalizeForm = document.querySelector('[data-finalize-form]');
     const finalizeButton = document.querySelector('[data-finalize-button]');
@@ -93,6 +96,7 @@
 
     function enqueue(card, getQuantity) {
         pending++;
+        saving.hidden = false;
         cancel.disabled = true;
         finalizeButton.disabled = true;
         queue = queue.then(async () => {
@@ -115,9 +119,24 @@
                 total.textContent = formatMoney(data.total_cents);
                 saleTotal = data.total_cents;
                 updatePayments();
+                const units = data.items.reduce((sum, item) => sum + Number(item.quantity), 0);
+                itemCount.textContent = `${units} ${units === 1 ? 'item' : 'itens'}`;
+                emptySale.hidden = data.items.length > 0;
                 list.replaceChildren(...data.items.map((item) => {
                     const element = document.createElement('li');
-                    element.textContent = `${item.product_name} — ${item.quantity} × ${formatMoney(item.unit_price_cents)} — subtotal ${formatMoney(item.quantity * item.unit_price_cents)}`;
+                    const details = document.createElement('div');
+                    const name = document.createElement('strong');
+                    const quantity = document.createElement('span');
+                    const subtotal = document.createElement('strong');
+                    element.className = 'checkout-item';
+                    name.className = 'checkout-item__name';
+                    name.textContent = item.product_name;
+                    quantity.className = 'checkout-item__detail';
+                    quantity.textContent = `${item.quantity} × ${formatMoney(item.unit_price_cents)}`;
+                    subtotal.className = 'checkout-item__subtotal';
+                    subtotal.textContent = formatMoney(item.quantity * item.unit_price_cents);
+                    details.append(name, quantity);
+                    element.append(details, subtotal);
                     return element;
                 }));
                 error.textContent = '';
@@ -131,7 +150,7 @@
                     error.textContent = `${failure.message} Confira a venda antes de continuar.`;
                 }
             }
-        }).finally(() => { pending--; cancel.disabled = pending > 0 || uncertain; finalizeButton.disabled = pending > 0 || uncertain; });
+        }).finally(() => { pending--; saving.hidden = pending === 0; cancel.disabled = pending > 0 || uncertain; finalizeButton.disabled = pending > 0 || uncertain; });
     }
 
     search.addEventListener('keydown', (event) => {
