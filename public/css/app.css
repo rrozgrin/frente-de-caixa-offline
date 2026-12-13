@@ -519,3 +519,29 @@ legend { padding: 0 0.4rem; font-weight: 700; }
 .data-table .data-table__icon-action { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 1px solid #e5dece; border-radius: 0.5rem; background: #fff; color: #62502b; text-decoration: none; cursor: pointer; }
 .data-table .data-table__icon-action:hover { border-color: #dcad39; background: #fff3d1; color: #4b3500; }
 .data-table__icon { display: block; width: 1.2rem; height: 1.2rem; }
+
+/* Histórico de vendas */
+.sales-history { width: min(100%, 88rem); margin: 0 auto; padding: 2.25rem clamp(1.25rem, 3vw, 3rem) 4rem; }
+.sales-history__header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.sales-history__header h1 { margin: 0; font-size: clamp(2rem, 3vw, 2.8rem); }
+.sales-history__header > div > p:last-child { margin: 0.55rem 0 0; color: var(--color-muted); }
+.sales-history__eyebrow { margin: 0 0 0.45rem; color: #92701c; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.12em; }
+.sales-history__checkout-link { display: inline-flex; align-items: center; gap: 1.5rem; padding: 0.75rem 1rem; border: 1px solid #e3c576; border-radius: 0.55rem; color: #59420b; background: #fff7e2; font-size: 0.9rem; font-weight: 700; text-decoration: none; }
+.sales-history__checkout-link:hover { background: #ffedba; }
+.sales-history__filters, .sales-history__results { margin-top: 1.2rem; padding: clamp(1.25rem, 2.5vw, 2rem); border: 1px solid #e8e4dc; border-radius: 0.85rem; background: #fff; box-shadow: var(--shadow-soft); }
+.sales-history__section-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.2rem; }
+.sales-history__section-heading h2 { margin: 0; font-size: 1.35rem; }
+.sales-history__section-heading > span { color: var(--color-muted); font-size: 0.85rem; }
+.sales-history__filter-form { display: flex; align-items: end; flex-wrap: wrap; gap: 0.8rem; }
+.sales-history__field { display: grid; gap: 0.4rem; flex: 1 1 11rem; color: #565148; font-size: 0.85rem; font-weight: 650; }
+.sales-history__field input { min-width: 0; min-height: 2.8rem; padding: 0.65rem 0.75rem; border: 1px solid #d5d0c5; border-radius: 0.5rem; color: var(--color-ink); background: #fff; font: inherit; font-weight: 400; }
+.sales-history__filter-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.sales-history__filter-actions a { font-size: 0.85rem; }
+.sales-history__note { margin: 1rem 0 0; color: #777267; font-size: 0.8rem; }
+.sales-history__summary { display: grid; gap: 0.3rem; padding: 1.2rem 1.4rem; border-radius: 0.7rem; background: #292720; color: #fff; }
+.sales-history__summary span { color: #f8c54d; font-size: 0.85rem; font-weight: 700; }
+.sales-history__summary strong { font-size: clamp(1.5rem, 2.3vw, 2rem); line-height: 1.2; }
+.sales-history__summary small { color: #ddd6c7; font-size: 0.8rem; }
+.data-table__status--canceled { background: #faece9; color: #8b3830; }
+.sales-history__pagination { display: flex; flex-wrap: wrap; gap: 1rem; }
+.sales-history__pagination a { font-weight: 650; }

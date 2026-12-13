@@ -8,5 +8,6 @@
         @case('undo') <path d="M9 7 4 12l5 5M4 12h9a6 6 0 0 1 6 6"/> @break
         @case('resume') <path d="M20 12a8 8 0 1 1-2.3-5.7L20 8"/><path d="M20 3v5h-5M12 8v4l3 2"/> @break
         @case('confirm') <path d="m5 12 4 4L19 6"/> @break
+        @case('view') <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/> @break
     @endswitch
 </svg>
