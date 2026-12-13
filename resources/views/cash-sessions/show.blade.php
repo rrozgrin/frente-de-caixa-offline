@@ -14,4 +14,5 @@
 @include('cash-sessions.movements')
 <p>O esperado inclui as movimentações registradas. Despesas não são incluídas automaticamente. Valores de PIX e cartões são registros do PDV e não confirmam o recebimento pela instituição financeira.</p>
 <p><a href="{{ route('cash-sessions.index') }}">Voltar ao caixa</a></p>
-</main></body></html>
+</main>@include('receivables.poll')
+</body></html>

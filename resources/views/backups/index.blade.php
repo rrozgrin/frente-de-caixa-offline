@@ -16,4 +16,5 @@
 <h2>Cópias disponíveis</h2>
 <ul>@forelse ($backups as $backup)<li>{{ $backup }} — <a href="{{ route('backups.download', $backup) }}">Baixar backup</a></li>@empty<li>Nenhum backup criado.</li>@endforelse</ul>
 <p><a href="{{ url('/') }}">Voltar ao início</a></p>
-</main></body></html>
+</main>@include('receivables.poll')
+</body></html>

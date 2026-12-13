@@ -31,4 +31,5 @@
 <p>Taxa registrada: {{ intdiv($payment->fee_basis_points, 100) }},{{ str_pad((string) ($payment->fee_basis_points % 100), 2, '0', STR_PAD_LEFT) }}% — R$ {{ number_format(intdiv($payment->fee_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($payment->fee_cents % 100), 2, '0', STR_PAD_LEFT) }}</p>
 @empty <p>Nenhum pagamento registrado.</p> @endforelse
 <p><a href="{{ route('sale-history.index') }}">Voltar ao histórico</a></p>
-</main></body></html>
+</main>@include('receivables.poll')
+</body></html>

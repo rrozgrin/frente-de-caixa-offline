@@ -9,4 +9,5 @@
 <label class="product-form__field">Quantidade <input type="number" name="quantity" min="1" max="1000000" required value="{{ old('quantity', 1) }}"></label>
 <label class="product-form__field">Custo unitário em reais <input name="unit_cost" inputmode="decimal" placeholder="4,50" required value="{{ old('unit_cost') }}"></label>
 <button type="submit">Registrar entrada</button> <a href="{{ route('products.index') }}">Voltar</a>
-</form></main></body></html>
+</form></main>@include('receivables.poll')
+</body></html>

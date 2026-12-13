@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CashFlowReportController;
 use App\Http\Controllers\CashMovementReportController;
 use App\Http\Controllers\CashSessionController;
 use App\Http\Controllers\DatabaseBackupController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\FinancialReportController;
 use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductSalesReportController;
+use App\Http\Controllers\ReceivableController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SaleHistoryController;
 use App\Http\Controllers\StockEntryController;
@@ -30,7 +32,12 @@ Route::get('/sale-history', [SaleHistoryController::class, 'index'])->name('sale
 Route::get('/sale-history/{sale}', [SaleHistoryController::class, 'show'])->name('sale-history.show');
 Route::get('/reports/financial', [FinancialReportController::class, 'index'])->name('reports.financial');
 Route::get('/reports/product-sales', [ProductSalesReportController::class, 'index'])->name('reports.product-sales');
+Route::get('/receivables', [ReceivableController::class, 'index'])->name('receivables.index');
+Route::get('/receivables/check', fn () => response()->noContent())->name('receivables.check');
+Route::put('/receivables/terms', [ReceivableController::class, 'updateTerms'])->name('receivables.terms');
+Route::post('/receivables/{id}/settle', [ReceivableController::class, 'settle'])->whereNumber('id')->name('receivables.settle');
 Route::get('/reports/cash-movements', [CashMovementReportController::class, 'index'])->name('reports.cash-movements');
+Route::get('/reports/cash-flow', [CashFlowReportController::class, 'index'])->name('reports.cash-flow');
 Route::get('/backups', [DatabaseBackupController::class, 'index'])->name('backups.index');
 Route::post('/backups', [DatabaseBackupController::class, 'store'])->name('backups.store');
 Route::post('/backups/restore', [DatabaseBackupController::class, 'restore'])->name('backups.restore');
@@ -43,6 +50,7 @@ Route::get('/cash-sessions/{id}', [CashSessionController::class, 'show'])->where
 
 Route::resource('products', ProductController::class)->only(['index', 'create', 'store', 'edit', 'update']);
 Route::resource('expenses', ExpenseController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+Route::post('/expenses/{expense}/settle', [ExpenseController::class, 'settle'])->name('expenses.settle');
 Route::get('/products/{product}/stock-entries', [StockEntryController::class, 'index'])->name('stock-entries.index');
 Route::get('/products/{product}/stock-entries/create', [StockEntryController::class, 'create'])->name('stock-entries.create');
 Route::post('/products/{product}/stock-entries', [StockEntryController::class, 'store'])->name('stock-entries.store');

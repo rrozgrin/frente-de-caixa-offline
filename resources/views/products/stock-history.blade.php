@@ -28,5 +28,6 @@
         @if ($entries->nextPageUrl()) <a href="{{ $entries->nextPageUrl() }}">Próxima</a> @endif
     </nav>
 </main>
+@include('receivables.poll')
 </body>
 </html>

@@ -11,4 +11,5 @@
 <label class="product-form__field">Ordem de exibição <input type="number" name="display_order" min="0" max="1000000" required value="{{ old('display_order', $product->display_order ?? 0) }}"></label>
 <label class="product-form__field">Situação <select name="active"><option value="1" @selected(old('active', $product->active ?? 1) == 1)>Ativo</option><option value="0" @selected(old('active', $product->active ?? 1) == 0)>Inativo</option></select></label>
 <button type="submit">Salvar</button> <a href="{{ route('products.index') }}">Voltar</a>
-</form></main></body></html>
+</form></main>@include('receivables.poll')
+</body></html>

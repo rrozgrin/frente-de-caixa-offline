@@ -10,4 +10,5 @@
 <label class="product-form__field">{{ $method->name }} (%) <input name="fees[{{ $method->code }}]" inputmode="decimal" required value="{{ old('fees.'.$method->code, intdiv($method->fee_basis_points, 100).','.str_pad((string) ($method->fee_basis_points % 100), 2, '0', STR_PAD_LEFT)) }}"></label>
 @endforeach
 <button type="submit">Salvar taxas</button> <a href="{{ url('/') }}">Voltar</a>
-</form></main></body></html>
+</form></main>@include('receivables.poll')
+</body></html>

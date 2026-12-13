@@ -18,4 +18,5 @@
 @empty <li>Nenhuma venda encontrada.</li> @endforelse
 </ul>
 <nav aria-label="Páginas do histórico">@if ($sales->previousPageUrl()) <a href="{{ $sales->previousPageUrl() }}">Anterior</a> @endif @if ($sales->nextPageUrl()) <a href="{{ $sales->nextPageUrl() }}">Próxima</a> @endif</nav>
-</main></body></html>
+</main>@include('receivables.poll')
+</body></html>

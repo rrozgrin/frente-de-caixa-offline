@@ -77,5 +77,6 @@
     @endif
 </main>
 @if ($sale)<script src="{{ asset('js/sale.js') }}" defer></script>@endif
+@include('receivables.poll')
 </body>
 </html>

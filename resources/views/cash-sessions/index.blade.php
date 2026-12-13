@@ -35,4 +35,5 @@
 <ul>@forelse ($history as $closed)<li><a href="{{ route('cash-sessions.show', $closed->id) }}">Caixa nº {{ $closed->id }}</a> — {{ \Carbon\CarbonImmutable::parse($closed->closed_at, 'UTC')->setTimezone(config('app.report_timezone'))->format('d/m/Y H:i') }}</li>@empty <li>Nenhum caixa fechado.</li> @endforelse</ul>
 <nav aria-label="Páginas de caixas">@if ($history->previousPageUrl()) <a href="{{ $history->previousPageUrl() }}">Anterior</a> @endif @if ($history->nextPageUrl()) <a href="{{ $history->nextPageUrl() }}">Próxima</a> @endif</nav>
 <p><a href="{{ url('/') }}">Voltar ao início</a></p>
-</main></body></html>
+</main>@include('receivables.poll')
+</body></html>

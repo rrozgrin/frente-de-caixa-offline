@@ -43,12 +43,13 @@ class SaleService
             }
             $fee = intdiv($total * $method->fee_basis_points + 5000, 10000);
             $change = $paymentCode === 'cash' ? $received - $total : null;
-            DB::table('sale_payments')->insert([
+            $paymentId = DB::table('sale_payments')->insertGetId([
                 'sale_id' => $sale->id, 'payment_method_id' => $method->id, 'payment_method_name' => $method->name,
                 'amount_cents' => $total, 'received_amount_cents' => $paymentCode === 'cash' ? $received : null,
                 'change_amount_cents' => $change, 'fee_basis_points' => $method->fee_basis_points, 'fee_cents' => $fee,
                 'created_at' => now(), 'updated_at' => now(),
             ]);
+            app(ReceivableService::class)->createForPayment($paymentId, $method->id);
             $sessionId = DB::table('cash_sessions')->where('status', 'open')->value('id');
             DB::table('sales')->where('id', $sale->id)->update(['status' => 'finalized', 'total_cents' => $total, 'cash_session_id' => $sessionId, 'finalized_at' => now(), 'updated_at' => now()]);
 

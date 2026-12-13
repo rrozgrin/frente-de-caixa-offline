@@ -26,4 +26,5 @@
 @empty <p>Nenhuma venda finalizada no período.</p> @endforelse
 <p>O valor após custo não inclui taxas, perdas ou despesas gerais.</p>
 <nav aria-label="Páginas do relatório">@if ($products->previousPageUrl()) <a href="{{ $products->previousPageUrl() }}">Anterior</a> @endif @if ($products->nextPageUrl()) <a href="{{ $products->nextPageUrl() }}">Próxima</a> @endif</nav>
-</main></body></html>
+</main>@include('receivables.poll')
+</body></html>

@@ -19,4 +19,5 @@
 </article>
 @empty <p>Nenhuma perda registrada para este produto.</p> @endforelse
 <nav aria-label="Páginas de perdas">@if ($losses->previousPageUrl()) <a href="{{ $losses->previousPageUrl() }}">Anterior</a> @endif @if ($losses->nextPageUrl()) <a href="{{ $losses->nextPageUrl() }}">Próxima</a> @endif</nav>
-</main></body></html>
+</main>@include('receivables.poll')
+</body></html>

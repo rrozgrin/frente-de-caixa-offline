@@ -22,4 +22,5 @@
 — {{ $money($row->amount_cents) }} — {{ $row->cash_session_id ? 'Caixa nº '.$row->cash_session_id : 'Sem caixa associado' }}</li>
 @empty <li>Nenhuma movimentação encontrada.</li> @endforelse</ul>
 <nav aria-label="Páginas das movimentações">@if ($report['rows']->previousPageUrl()) <a href="{{ $report['rows']->previousPageUrl() }}">Anterior</a> @endif @if ($report['rows']->nextPageUrl()) <a href="{{ $report['rows']->nextPageUrl() }}">Próxima</a> @endif</nav>
-</main></body></html>
+</main>@include('receivables.poll')
+</body></html>

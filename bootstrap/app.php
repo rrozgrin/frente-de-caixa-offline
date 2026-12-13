@@ -3,6 +3,7 @@
 use App\Http\Middleware\LockApplicationDuringRestore;
 use App\Http\Middleware\RestrictLocalAccess;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SettleDueReceivables;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecurityHeaders::class);
         $middleware->append(RestrictLocalAccess::class);
         $middleware->append(LockApplicationDuringRestore::class);
+        $middleware->append(SettleDueReceivables::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
