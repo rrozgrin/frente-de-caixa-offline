@@ -14,6 +14,22 @@ class StockService
      */
     public function consume(Product $product, int $quantity): array
     {
+        return $this->allocate($product, $quantity, true);
+    }
+
+    /**
+     * @return array{cost_cents: int, allocations: list<array{stock_entry_id: int, quantity: int, unit_cost_cents: int}>}
+     */
+    public function allocateForSale(Product $product, int $quantity): array
+    {
+        return $this->allocate($product, $quantity, false);
+    }
+
+    /**
+     * @return array{cost_cents: int, allocations: list<array{stock_entry_id: int, quantity: int, unit_cost_cents: int}>}
+     */
+    private function allocate(Product $product, int $quantity, bool $decrementProduct): array
+    {
         if ($quantity < 1) {
             throw ValidationException::withMessages(['quantity' => 'A quantidade deve ser maior que zero.']);
         }
@@ -21,9 +37,9 @@ class StockService
             throw new LogicException('A baixa deve ocorrer dentro de uma transação.');
         }
 
-        $updated = DB::table('products')->where('id', $product->id)->where('stock_quantity', '>=', $quantity)
-            ->decrement('stock_quantity', $quantity);
-        if ($updated !== 1) {
+        $available = DB::table('products')->where('id', $product->id)->where('stock_quantity', '>=', $quantity);
+        $valid = $decrementProduct ? $available->decrement('stock_quantity', $quantity) === 1 : $available->exists();
+        if (! $valid) {
             throw ValidationException::withMessages(['quantity' => 'Estoque insuficiente para esta operação.']);
         }
 

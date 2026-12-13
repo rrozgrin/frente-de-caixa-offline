@@ -4,12 +4,25 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SaleHistoryFilterRequest;
 use App\Models\Sale;
+use App\Services\SaleService;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class SaleHistoryController extends Controller
 {
+    public function cancelFinalized(Request $request, Sale $sale, SaleService $sales): RedirectResponse
+    {
+        $request->validate(['confirm' => ['accepted']]);
+        if (! $sales->cancelFinalized($sale)) {
+            return redirect()->route('sale-history.show', $sale)->withErrors(['sale' => 'A venda já foi cancelada ou não está finalizada.']);
+        }
+
+        return redirect()->route('sale-history.show', $sale)->with('status', 'Venda cancelada e estoque devolvido.');
+    }
+
     public function index(SaleHistoryFilterRequest $request): View
     {
         $filters = $request->validated();
@@ -18,7 +31,7 @@ class SaleHistoryController extends Controller
         if (! empty($filters['number'])) {
             $query->whereKey($filters['number']);
         }
-        $dateColumn = 'COALESCE(finalized_at, canceled_at, created_at)';
+        $dateColumn = "CASE WHEN status = 'canceled' THEN COALESCE(canceled_at, created_at) ELSE COALESCE(finalized_at, created_at) END";
         if (! empty($filters['start'])) {
             $start = CarbonImmutable::createFromFormat('!Y-m-d', $filters['start'], $timezone)->utc();
             $query->whereRaw("$dateColumn >= ?", [$start->format('Y-m-d H:i:s')]);

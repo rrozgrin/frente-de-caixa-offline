@@ -30,6 +30,7 @@ Route::post('/sales/{sale}/cancel', [SaleController::class, 'cancel'])->name('sa
 Route::post('/sales/{sale}/finalize', [SaleController::class, 'finalize'])->name('sales.finalize');
 Route::get('/sale-history', [SaleHistoryController::class, 'index'])->name('sale-history.index');
 Route::get('/sale-history/{sale}', [SaleHistoryController::class, 'show'])->name('sale-history.show');
+Route::post('/sale-history/{sale}/cancel', [SaleHistoryController::class, 'cancelFinalized'])->name('sale-history.cancel');
 Route::get('/reports/financial', [FinancialReportController::class, 'index'])->name('reports.financial');
 Route::get('/reports/product-sales', [ProductSalesReportController::class, 'index'])->name('reports.product-sales');
 Route::get('/receivables', [ReceivableController::class, 'index'])->name('receivables.index');

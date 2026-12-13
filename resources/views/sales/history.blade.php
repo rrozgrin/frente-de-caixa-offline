@@ -14,7 +14,7 @@
 <p><strong>Total das vendas finalizadas nos resultados: R$ {{ number_format(intdiv($total, 100), 0, ',', '.') }},{{ str_pad((string) ($total % 100), 2, '0', STR_PAD_LEFT) }}</strong></p>
 <ul class="products__list">
 @forelse ($sales as $sale)
-<li class="products__item"><a href="{{ route('sale-history.show', $sale) }}">Venda nº {{ $sale->id }}</a> — {{ $sale->status === 'finalized' ? 'Finalizada' : 'Cancelada' }} — {{ \Carbon\CarbonImmutable::parse($sale->finalized_at ?? $sale->canceled_at, 'UTC')->setTimezone($timezone)->format('d/m/Y H:i') }} — R$ {{ number_format(intdiv($sale->total_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($sale->total_cents % 100), 2, '0', STR_PAD_LEFT) }}</li>
+<li class="products__item"><a href="{{ route('sale-history.show', $sale) }}">Venda nº {{ $sale->id }}</a> — {{ $sale->status === 'finalized' ? 'Finalizada' : 'Cancelada' }} — {{ \Carbon\CarbonImmutable::parse($sale->status === 'canceled' ? $sale->canceled_at : $sale->finalized_at, 'UTC')->setTimezone($timezone)->format('d/m/Y H:i') }} — R$ {{ number_format(intdiv($sale->total_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($sale->total_cents % 100), 2, '0', STR_PAD_LEFT) }}</li>
 @empty <li>Nenhuma venda encontrada.</li> @endforelse
 </ul>
 <nav aria-label="Páginas do histórico">@if ($sales->previousPageUrl()) <a href="{{ $sales->previousPageUrl() }}">Anterior</a> @endif @if ($sales->nextPageUrl()) <a href="{{ $sales->nextPageUrl() }}">Próxima</a> @endif</nav>

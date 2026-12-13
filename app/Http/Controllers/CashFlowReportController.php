@@ -25,6 +25,7 @@ class CashFlowReportController extends Controller
                 ->where('sales.status', 'finalized')->where('payment_methods.code', 'cash')
                 ->where('sales.finalized_at', '>=', $from)->where('sales.finalized_at', '<', $until)->sum('sale_payments.amount_cents');
             $received = (int) DB::table('receivables')->join('sale_payments', 'sale_payments.id', '=', 'receivables.sale_payment_id')
+                ->join('sales', 'sales.id', '=', 'sale_payments.sale_id')->where('sales.status', 'finalized')
                 ->where('receivables.received_on', '>=', $start)->where('receivables.received_on', '<=', $end)
                 ->selectRaw('COALESCE(SUM(sale_payments.amount_cents - sale_payments.fee_cents), 0) AS total')->value('total');
             $expenses = (int) DB::table('expense_payments')->where('paid_on', '>=', $start)->where('paid_on', '<=', $end)->sum('amount_cents');

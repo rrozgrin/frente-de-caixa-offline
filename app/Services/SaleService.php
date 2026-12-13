@@ -36,7 +36,7 @@ class SaleService
             }
             foreach ($items as $item) {
                 $product = Product::query()->findOrFail($item->product_id);
-                $result = $stock->consume($product, $item->quantity);
+                $result = $stock->allocateForSale($product, $item->quantity);
                 foreach ($result['allocations'] as $allocation) {
                     DB::table('sale_item_allocations')->insert(['sale_item_id' => $item->id] + $allocation);
                 }
@@ -100,5 +100,24 @@ class SaleService
         return Sale::query()->whereKey($sale->id)->where('status', 'open')->update([
             'status' => 'canceled', 'canceled_at' => now(), 'updated_at' => now(),
         ]) === 1;
+    }
+
+    public function cancelFinalized(Sale $sale): bool
+    {
+        return DB::transaction(function () use ($sale): bool {
+            $locked = DB::table('sales')->where('id', $sale->id)->where('status', 'finalized')->update(['updated_at' => now()]);
+            if (! $locked) {
+                return false;
+            }
+            $incomplete = DB::table('sale_items as i')->where('i.sale_id', $sale->id)
+                ->whereRaw('i.quantity <> COALESCE((SELECT SUM(a.quantity) FROM sale_item_allocations a WHERE a.sale_item_id = i.id), 0)')->exists();
+            if ($incomplete) {
+                throw ValidationException::withMessages(['sale' => 'Não foi possível estornar: as alocações de estoque estão incompletas.']);
+            }
+
+            return DB::table('sales')->where('id', $sale->id)->where('status', 'finalized')->update([
+                'status' => 'canceled', 'canceled_at' => now(), 'updated_at' => now(),
+            ]) === 1;
+        });
     }
 }

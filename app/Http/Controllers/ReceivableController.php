@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ReceiptTermsRequest;
 use App\Http\Requests\SettleReceivableRequest;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -14,7 +15,7 @@ class ReceivableController extends Controller
     public function index(): View
     {
         $query = DB::table('receivables')->join('sale_payments', 'sale_payments.id', '=', 'receivables.sale_payment_id')
-            ->join('sales', 'sales.id', '=', 'sale_payments.sale_id');
+            ->join('sales', 'sales.id', '=', 'sale_payments.sale_id')->where('sales.status', 'finalized');
         $pending = (int) (clone $query)->whereNull('receivables.received_on')->selectRaw('COALESCE(SUM(sale_payments.amount_cents - sale_payments.fee_cents), 0) AS total')->value('total');
         $receivables = $query->select('receivables.*', 'sale_payments.payment_method_name', 'sale_payments.amount_cents', 'sale_payments.fee_cents', 'sales.id AS sale_id')
             ->orderByRaw('receivables.received_on IS NOT NULL')->orderBy('receivables.due_on')->orderBy('receivables.id')->simplePaginate(20);
@@ -38,7 +39,7 @@ class ReceivableController extends Controller
 
     public function settle(SettleReceivableRequest $request, int $id): RedirectResponse
     {
-        $updated = DB::table('receivables')->where('id', $id)->whereNull('received_on')->update([
+        $updated = $this->activeReceivables()->where('id', $id)->whereNull('received_on')->update([
             'received_on' => $request->validated('received_on'), 'settlement_type' => 'manual', 'updated_at' => now(),
         ]);
         if (! $updated) {
@@ -50,7 +51,7 @@ class ReceivableController extends Controller
 
     public function markPending(int $id): RedirectResponse
     {
-        $updated = DB::table('receivables')->where('id', $id)->whereNotNull('received_on')->update([
+        $updated = $this->activeReceivables()->where('id', $id)->whereNotNull('received_on')->update([
             'received_on' => null, 'settlement_type' => null, 'automatic_suspended' => true, 'updated_at' => now(),
         ]);
         if (! $updated) {
@@ -62,7 +63,7 @@ class ReceivableController extends Controller
 
     public function resumeAutomatic(int $id): RedirectResponse
     {
-        $updated = DB::table('receivables')->where('id', $id)->whereNull('received_on')->where('automatic_suspended', true)->update([
+        $updated = $this->activeReceivables()->where('id', $id)->whereNull('received_on')->where('automatic_suspended', true)->update([
             'automatic_suspended' => false, 'updated_at' => now(),
         ]);
         if (! $updated) {
@@ -70,5 +71,12 @@ class ReceivableController extends Controller
         }
 
         return redirect()->route('receivables.index')->with('status', 'Baixa automática reativada. Recebimentos vencidos serão baixados ao atualizar a página.');
+    }
+
+    private function activeReceivables(): Builder
+    {
+        return DB::table('receivables')->whereExists(fn (Builder $query) => $query->selectRaw('1')->from('sale_payments')
+            ->join('sales', 'sales.id', '=', 'sale_payments.sale_id')->whereColumn('sale_payments.id', 'receivables.sale_payment_id')
+            ->where('sales.status', 'finalized'));
     }
 }
