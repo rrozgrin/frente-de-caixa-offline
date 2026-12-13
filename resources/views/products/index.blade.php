@@ -11,9 +11,10 @@
 <button type="submit">Buscar</button>
 <a href="{{ route('products.index') }}">Limpar busca</a>
 </form>
-<ul class="products__list">
-@forelse ($products as $product)
-<li class="products__item"><a href="{{ route('products.edit', $product) }}">{{ $product->name }}</a> @if ($product->internal_code !== null) — Código: {{ $product->internal_code }} @endif — R$ {{ number_format(intdiv($product->price_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($product->price_cents % 100), 2, '0', STR_PAD_LEFT) }} — {{ $product->active ? 'Ativo' : 'Inativo' }} — Estoque: {{ $product->stock_quantity }} — <a href="{{ route('stock-entries.create', $product) }}">Registrar entrada</a> — <a href="{{ route('stock-entries.index', $product) }}">Histórico de entradas</a> — <a href="{{ route('stock-losses.create', $product) }}">Registrar perda</a></li>
-@empty <li>{{ $search !== '' ? 'Nenhum produto encontrado.' : 'Nenhum produto cadastrado.' }}</li> @endforelse
-</ul></main>@include('receivables.poll')
+<div class="data-table-wrap"><table class="data-table">
+<thead><tr><th scope="col">Produto</th><th scope="col">Código</th><th scope="col">Preço</th><th scope="col">Situação</th><th scope="col">Estoque</th><th scope="col">Ações</th></tr></thead>
+<tbody>@forelse ($products as $product)
+<tr><td><a class="data-table__name" href="{{ route('products.edit', $product) }}">{{ $product->name }}</a></td><td>{{ $product->internal_code ?? '—' }}</td><td class="data-table__number">R$ {{ number_format(intdiv($product->price_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($product->price_cents % 100), 2, '0', STR_PAD_LEFT) }}</td><td><span class="data-table__status {{ $product->active ? 'data-table__status--active' : '' }}">{{ $product->active ? 'Ativo' : 'Inativo' }}</span></td><td>{{ $product->stock_quantity }}</td><td><div class="data-table__actions"><a href="{{ route('stock-entries.create', $product) }}">Registrar entrada</a><a href="{{ route('stock-entries.index', $product) }}">Histórico de entradas</a><a href="{{ route('stock-losses.create', $product) }}">Registrar perda</a></div></td></tr>
+@empty <tr><td colspan="6" class="data-table__empty">{{ $search !== '' ? 'Nenhum produto encontrado.' : 'Nenhum produto cadastrado.' }}</td></tr> @endforelse</tbody>
+</table></div></main>@include('receivables.poll')
 </body></html>

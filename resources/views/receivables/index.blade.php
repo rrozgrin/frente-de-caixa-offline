@@ -20,25 +20,26 @@
 @php($money = fn ($cents) => 'R$ '.number_format(intdiv($cents, 100), 0, ',', '.').','.str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT))
 <h2>Recebimentos</h2>
 <p><strong>Valor líquido pendente: {{ $money($pending) }}</strong></p>
+<div class="data-table-wrap"><table class="data-table"><thead><tr><th scope="col">Venda</th><th scope="col">Forma</th><th scope="col">Valor líquido</th><th scope="col">Vencimento</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody>
 @forelse ($receivables as $receivable)
-<article class="stock-entry">
-<h3 class="stock-entry__title">Venda <a href="{{ route('sale-history.show', $receivable->sale_id) }}">nº {{ $receivable->sale_id }}</a> — {{ $receivable->payment_method_name }}</h3>
-<p>Valor líquido: {{ $money($receivable->amount_cents - $receivable->fee_cents) }} — Vencimento: {{ \Carbon\CarbonImmutable::parse($receivable->due_on)->format('d/m/Y') }}</p>
+<tr><td><a class="data-table__name" href="{{ route('sale-history.show', $receivable->sale_id) }}">Venda nº {{ $receivable->sale_id }}</a></td><td>{{ $receivable->payment_method_name }}</td><td class="data-table__number">{{ $money($receivable->amount_cents - $receivable->fee_cents) }}</td><td>{{ \Carbon\CarbonImmutable::parse($receivable->due_on)->format('d/m/Y') }}</td><td>
 @if ($receivable->received_on)
-<p>{{ $receivable->settlement_type === 'automatic' ? 'Baixa automática prevista' : 'Baixa manual' }} em {{ \Carbon\CarbonImmutable::parse($receivable->received_on)->format('d/m/Y') }}</p>
+{{ $receivable->settlement_type === 'automatic' ? 'Baixa automática prevista' : 'Baixa manual' }} em {{ \Carbon\CarbonImmutable::parse($receivable->received_on)->format('d/m/Y') }}
+@else Pendente @if ($receivable->automatic_suspended) <p>Baixa automática suspensa para este recebimento.</p> @endif @endif
+</td><td>
+@if ($receivable->received_on)
 <form method="post" action="{{ route('receivables.pending', $receivable->id) }}">@csrf <button type="submit">Marcar como pendente</button></form>
 @else
-<p>Pendente</p>
 @if ($receivable->automatic_suspended)
-<p>Baixa automática suspensa para este recebimento.</p>
 <form method="post" action="{{ route('receivables.resume-automatic', $receivable->id) }}">@csrf <button type="submit">Reativar baixa automática</button></form>
 @endif
-<form class="product-form" method="post" action="{{ route('receivables.settle', $receivable->id) }}">@csrf
-<label class="product-form__field">Data de recebimento <input type="date" name="received_on" required value="{{ \Carbon\CarbonImmutable::now(config('app.report_timezone'))->format('Y-m-d') }}"></label>
+<form class="data-table__form" method="post" action="{{ route('receivables.settle', $receivable->id) }}">@csrf
+<label>Data de recebimento <input type="date" name="received_on" required value="{{ \Carbon\CarbonImmutable::now(config('app.report_timezone'))->format('Y-m-d') }}"></label>
 <button type="submit">Dar baixa manual</button></form>
 @endif
-</article>
-@empty <p>Nenhuma conta a receber registrada.</p> @endforelse
+</td></tr>
+@empty <tr><td colspan="6" class="data-table__empty">Nenhuma conta a receber registrada.</td></tr> @endforelse
+</tbody></table></div>
 <nav aria-label="Páginas de recebimentos">@if ($receivables->previousPageUrl()) <a href="{{ $receivables->previousPageUrl() }}">Anterior</a> @endif @if ($receivables->nextPageUrl()) <a href="{{ $receivables->nextPageUrl() }}">Próxima</a> @endif</nav>
 <p>Para vendas anteriores à criação deste controle, os vencimentos foram calculados com os prazos padrão. As baixas automáticas são previsões e não confirmam o recebimento real.</p>
 <p><a href="{{ url('/') }}">Voltar ao início</a></p>

@@ -1,17 +1,15 @@
 <h3>Movimentações em dinheiro</h3>
 @if ($movements->isNotEmpty()) <p>Uma correção registra o valor oposto no caixa aberto; ela não movimenta dinheiro fisicamente.</p> @endif
 @if (! $activeSession && $movements->isNotEmpty()) <p>Abra um caixa para registrar uma correção.</p> @endif
-<ul>
+<div class="data-table-wrap"><table class="data-table"><thead><tr><th scope="col">Movimentação</th><th scope="col">Tipo</th><th scope="col">Valor</th><th scope="col">Descrição</th><th scope="col">Data e hora</th><th scope="col">Situação / ação</th></tr></thead><tbody>
 @forelse ($movements as $movement)
-    <li>Movimentação nº {{ $movement->id }} — {{ $movement->type === 'deposit' ? 'Entrada' : 'Retirada' }} — {{ $money($movement->amount_cents) }} — {{ $movement->description }} — {{ \Carbon\CarbonImmutable::parse($movement->created_at, 'UTC')->setTimezone(config('app.report_timezone'))->format('d/m/Y H:i') }}
-    @if ($movement->expense_voided_at) <p>Desconsiderada após desfazer a baixa da despesa nº {{ $movement->linked_expense_id }}.</p>
-    @elseif ($movement->reversed_by_id) <p>Corrigida pela movimentação nº {{ $movement->reversed_by_id }}.</p>
-    @elseif ($movement->linked_expense_id) <p>Vinculada à despesa nº {{ $movement->linked_expense_id }}.</p>
+<tr><td>Movimentação nº {{ $movement->id }}</td><td>{{ $movement->type === 'deposit' ? 'Entrada' : 'Retirada' }}</td><td class="data-table__number">{{ $money($movement->amount_cents) }}</td><td>{{ $movement->description }}</td><td>{{ \Carbon\CarbonImmutable::parse($movement->created_at, 'UTC')->setTimezone(config('app.report_timezone'))->format('d/m/Y H:i') }}</td><td>
+    @if ($movement->expense_voided_at) Desconsiderada após desfazer a baixa da despesa nº {{ $movement->linked_expense_id }}.
+    @elseif ($movement->reversed_by_id) Corrigida pela movimentação nº {{ $movement->reversed_by_id }}.
+    @elseif ($movement->linked_expense_id) Vinculada à despesa nº {{ $movement->linked_expense_id }}.
     @elseif ($activeSession)
         <form method="post" action="{{ route('cash-sessions.movements.reverse', [$activeSession->id, $movement->id]) }}">@csrf <button type="submit">Corrigir movimentação</button></form>
-    @endif
-    </li>
-@empty
-    <li>Nenhuma movimentação registrada.</li>
-@endforelse
-</ul>
+    @else — @endif
+</td></tr>
+@empty <tr><td colspan="6" class="data-table__empty">Nenhuma movimentação registrada.</td></tr> @endforelse
+</tbody></table></div>

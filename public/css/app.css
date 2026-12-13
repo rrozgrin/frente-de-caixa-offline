@@ -496,3 +496,21 @@ legend { padding: 0 0.4rem; font-weight: 700; }
     .checkout__layout { grid-template-columns: 1fr; }
     .checkout__header { align-items: start; flex-wrap: wrap; }
 }
+
+/* Listagens */
+.data-table-wrap { width: 100%; overflow-x: auto; margin: 1.25rem 0; border: 1px solid #e7e2d8; border-radius: 0.75rem; background: #fff; }
+.data-table { width: 100%; border-collapse: collapse; text-align: left; }
+.data-table th { padding: 0.85rem 1rem; background: #f6f4ee; color: #625b4e; font-size: 0.75rem; font-weight: 750; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+.data-table td { padding: 1rem; border-top: 1px solid #ede9e1; vertical-align: middle; font-size: 0.9rem; overflow-wrap: anywhere; }
+.data-table tbody tr:hover { background: #fdfbf5; }
+.data-table__name { color: #332b18; font-weight: 700; }
+.data-table__number { font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.data-table__status { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 2rem; background: #f0eeea; color: #625c52; font-size: 0.8rem; font-weight: 650; }
+.data-table__status--active { background: #e8f2e7; color: #315b35; }
+.data-table__actions { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; min-width: 12rem; }
+.data-table__actions a { font-size: 0.85rem; }
+.data-table .data-table__empty { padding: 1.5rem 1rem; color: #777267; text-align: center; }
+.data-table__form { display: grid; gap: 0.6rem; min-width: 11rem; margin-top: 0.6rem; }
+.data-table__form label { display: grid; gap: 0.25rem; font-size: 0.8rem; }
+.data-table__form input { min-height: 2.5rem; padding: 0.4rem; border: 1px solid #d5d0c5; border-radius: 0.4rem; font: inherit; }
+.data-table button { padding: 0.5rem 0.7rem; font-size: 0.8rem; }

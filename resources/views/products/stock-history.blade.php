@@ -14,20 +14,12 @@
     @if (session('status')) <p role="status">{{ session('status') }}</p> @endif
     <p>{{ $product->name }} — Estoque atual: {{ $product->stock_quantity }}</p>
     <p><a href="{{ route('stock-entries.create', $product) }}">Registrar entrada</a> | <a href="{{ route('products.index') }}">Voltar aos produtos</a></p>
+    <div class="data-table-wrap"><table class="data-table"><thead><tr><th scope="col">Origem</th><th scope="col">Data e hora</th><th scope="col">Quantidade</th><th scope="col">Disponível</th><th scope="col">Custo unitário</th><th scope="col">Quantidade total × custo atual</th><th scope="col">Ação</th></tr></thead><tbody>
     @forelse ($entries as $entry)
         @php($total = $entry->quantity * $entry->unit_cost_cents)
-        <article class="stock-entry">
-            <h2 class="stock-entry__title">{{ $entry->origin === 'purchase' ? 'Compra' : 'Produção própria' }}</h2>
-            <p>Registrada em {{ \Carbon\Carbon::parse($entry->created_at)->format('d/m/Y H:i') }}</p>
-            <p>Quantidade: {{ $entry->quantity }}</p>
-            <p>Quantidade ainda disponível: {{ $entry->remaining_quantity }}</p>
-            <p>Custo unitário: R$ {{ number_format(intdiv($entry->unit_cost_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($entry->unit_cost_cents % 100), 2, '0', STR_PAD_LEFT) }}</p>
-            <p>Quantidade total × custo atual: R$ {{ number_format(intdiv($total, 100), 0, ',', '.') }},{{ str_pad((string) ($total % 100), 2, '0', STR_PAD_LEFT) }}</p>
-            <p><a href="{{ route('stock-entries.edit', [$product, $entry->id]) }}">Corrigir entrada</a></p>
-        </article>
-    @empty
-        <p>Nenhuma entrada registrada para este produto.</p>
-    @endforelse
+        <tr><td>{{ $entry->origin === 'purchase' ? 'Compra' : 'Produção própria' }}</td><td>{{ \Carbon\Carbon::parse($entry->created_at)->format('d/m/Y H:i') }}</td><td>{{ $entry->quantity }}</td><td>{{ $entry->remaining_quantity }}</td><td class="data-table__number">R$ {{ number_format(intdiv($entry->unit_cost_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($entry->unit_cost_cents % 100), 2, '0', STR_PAD_LEFT) }}</td><td class="data-table__number">R$ {{ number_format(intdiv($total, 100), 0, ',', '.') }},{{ str_pad((string) ($total % 100), 2, '0', STR_PAD_LEFT) }}</td><td><a href="{{ route('stock-entries.edit', [$product, $entry->id]) }}">Corrigir entrada</a></td></tr>
+    @empty <tr><td colspan="7" class="data-table__empty">Nenhuma entrada registrada para este produto.</td></tr> @endforelse
+    </tbody></table></div>
     <nav aria-label="Páginas do histórico">
         @if ($entries->previousPageUrl()) <a href="{{ $entries->previousPageUrl() }}">Anterior</a> @endif
         @if ($entries->nextPageUrl()) <a href="{{ $entries->nextPageUrl() }}">Próxima</a> @endif
