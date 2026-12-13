@@ -12,11 +12,27 @@ class FinalizeSaleRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if (! $this->has('payments') && $this->has('payment_method')) {
+            $this->merge(['payments' => [[
+                'payment_method' => $this->input('payment_method'),
+                'amount' => null,
+                'received_amount' => $this->input('received_amount'),
+            ]]]);
+        }
+    }
+
     public function rules(): array
     {
+        $money = ['nullable', 'regex:/^[0-9]{1,10}([,.][0-9]{1,2})?$/'];
+
         return [
-            'payment_method' => ['required', Rule::in(['cash', 'pix', 'debit', 'credit'])],
-            'received_amount' => ['exclude_unless:payment_method,cash', 'required', 'regex:/^[0-9]{1,10}([,.][0-9]{1,2})?$/'],
+            'payments' => ['required', 'array', 'min:1'],
+            'payments.*' => ['required', 'array:payment_method,amount,received_amount'],
+            'payments.*.payment_method' => ['required', Rule::in(['cash', 'pix', 'debit', 'credit'])],
+            'payments.*.amount' => $money,
+            'payments.*.received_amount' => $money,
         ];
     }
 }

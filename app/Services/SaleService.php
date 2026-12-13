@@ -9,9 +9,13 @@ use Illuminate\Validation\ValidationException;
 
 class SaleService
 {
-    public function finalize(Sale $sale, string $paymentCode, ?int $received, StockService $stock): array
+    /**
+     * @param  list<array{payment_method: string, amount_cents: ?int, received_cents: ?int}>  $payments
+     * @return array{change_cents: ?int}
+     */
+    public function finalize(Sale $sale, array $payments, StockService $stock): array
     {
-        return DB::transaction(function () use ($sale, $paymentCode, $received, $stock): array {
+        return DB::transaction(function () use ($sale, $payments, $stock): array {
             $locked = DB::table('sales')->where('id', $sale->id)->where('status', 'open')->update(['updated_at' => now()]);
             if (! $locked) {
                 throw ValidationException::withMessages(['sale' => 'Esta venda já foi encerrada.']);
@@ -27,12 +31,38 @@ class SaleService
                 }
                 $total += $item->quantity * $item->unit_price_cents;
             }
-            $method = DB::table('payment_methods')->where('code', $paymentCode)->first();
-            if (! $method) {
-                throw ValidationException::withMessages(['payment_method' => 'Forma de pagamento inválida.']);
+            if ($payments === []) {
+                throw ValidationException::withMessages(['payments' => 'Informe pelo menos uma forma de pagamento.']);
             }
-            if ($paymentCode === 'cash' && ($received === null || $received < $total)) {
-                throw ValidationException::withMessages(['received_amount' => 'O valor recebido é menor que o total da venda.']);
+            $sum = 0;
+            $preparedPayments = [];
+            $totalChange = null;
+            foreach ($payments as $payment) {
+                $amount = $payment['amount_cents'];
+                if ($amount === null && count($payments) === 1) {
+                    $amount = $total;
+                }
+                if ($amount === null || $amount < 0) {
+                    throw ValidationException::withMessages(['payments' => 'Informe o valor de cada pagamento.']);
+                }
+                $method = DB::table('payment_methods')->where('code', $payment['payment_method'])->first();
+                if (! $method) {
+                    throw ValidationException::withMessages(['payments' => 'Forma de pagamento inválida.']);
+                }
+                $received = $payment['received_cents'];
+                $change = null;
+                if ($payment['payment_method'] === 'cash') {
+                    if ($received === null || $received < $amount) {
+                        throw ValidationException::withMessages(['received_amount' => 'O valor recebido em dinheiro é menor que a parte paga em dinheiro.']);
+                    }
+                    $change = $received - $amount;
+                    $totalChange = ($totalChange ?? 0) + $change;
+                }
+                $sum += $amount;
+                $preparedPayments[] = ['method' => $method, 'amount' => $amount, 'received' => $received, 'change' => $change];
+            }
+            if ($sum !== $total) {
+                throw ValidationException::withMessages(['payments' => 'A soma dos pagamentos deve ser igual ao total da venda.']);
             }
             foreach ($items as $item) {
                 $product = Product::query()->findOrFail($item->product_id);
@@ -41,19 +71,21 @@ class SaleService
                     DB::table('sale_item_allocations')->insert(['sale_item_id' => $item->id] + $allocation);
                 }
             }
-            $fee = intdiv($total * $method->fee_basis_points + 5000, 10000);
-            $change = $paymentCode === 'cash' ? $received - $total : null;
-            $paymentId = DB::table('sale_payments')->insertGetId([
-                'sale_id' => $sale->id, 'payment_method_id' => $method->id, 'payment_method_name' => $method->name,
-                'amount_cents' => $total, 'received_amount_cents' => $paymentCode === 'cash' ? $received : null,
-                'change_amount_cents' => $change, 'fee_basis_points' => $method->fee_basis_points, 'fee_cents' => $fee,
-                'created_at' => now(), 'updated_at' => now(),
-            ]);
-            app(ReceivableService::class)->createForPayment($paymentId, $method->id);
+            foreach ($preparedPayments as $payment) {
+                $method = $payment['method'];
+                $fee = intdiv($payment['amount'] * $method->fee_basis_points + 5000, 10000);
+                $paymentId = DB::table('sale_payments')->insertGetId([
+                    'sale_id' => $sale->id, 'payment_method_id' => $method->id, 'payment_method_name' => $method->name,
+                    'amount_cents' => $payment['amount'], 'received_amount_cents' => $payment['received'],
+                    'change_amount_cents' => $payment['change'], 'fee_basis_points' => $method->fee_basis_points, 'fee_cents' => $fee,
+                    'created_at' => now(), 'updated_at' => now(),
+                ]);
+                app(ReceivableService::class)->createForPayment($paymentId, $method->id);
+            }
             $sessionId = DB::table('cash_sessions')->where('status', 'open')->value('id');
             DB::table('sales')->where('id', $sale->id)->update(['status' => 'finalized', 'total_cents' => $total, 'cash_session_id' => $sessionId, 'finalized_at' => now(), 'updated_at' => now()]);
 
-            return ['change_cents' => $change];
+            return ['change_cents' => $totalChange];
         });
     }
 

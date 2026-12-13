@@ -33,12 +33,15 @@ class SaleController extends Controller
     public function finalize(FinalizeSaleRequest $request, Sale $sale, SaleService $sales, StockService $stock): RedirectResponse
     {
         $data = $request->validated();
-        $received = null;
-        if ($data['payment_method'] === 'cash') {
-            $parts = explode('.', str_replace(',', '.', $data['received_amount']));
-            $received = (int) $parts[0] * 100 + (int) str_pad($parts[1] ?? '', 2, '0');
+        $payments = [];
+        foreach ($data['payments'] as $payment) {
+            $payments[] = [
+                'payment_method' => $payment['payment_method'],
+                'amount_cents' => $this->moneyToCents($payment['amount'] ?? null),
+                'received_cents' => $payment['payment_method'] === 'cash' ? $this->moneyToCents($payment['received_amount'] ?? null) : null,
+            ];
         }
-        $result = $sales->finalize($sale, $data['payment_method'], $received, $stock);
+        $result = $sales->finalize($sale, $payments, $stock);
         $message = 'Venda finalizada.';
         if ($result['change_cents'] !== null) {
             $change = $result['change_cents'];
@@ -46,6 +49,16 @@ class SaleController extends Controller
         }
 
         return redirect()->route('sales.index')->with('status', $message);
+    }
+
+    private function moneyToCents(?string $value): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        $parts = explode('.', str_replace(',', '.', $value));
+
+        return (int) $parts[0] * 100 + (int) str_pad($parts[1] ?? '', 2, '0');
     }
 
     public function updateItem(UpdateSaleItemRequest $request, Sale $sale, Product $product, SaleService $sales): JsonResponse

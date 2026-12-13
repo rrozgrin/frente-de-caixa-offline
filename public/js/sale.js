@@ -6,10 +6,10 @@
     const cancel = document.querySelector('form[action$="/cancel"] button');
     const finalizeForm = document.querySelector('[data-finalize-form]');
     const finalizeButton = document.querySelector('[data-finalize-button]');
-    const paymentMethod = document.querySelector('[data-payment-method]');
-    const cashField = document.querySelector('[data-cash-field]');
-    const cashInput = document.querySelector('[data-cash-input]');
-    const changePreview = document.querySelector('[data-change-preview]');
+    const paymentRows = document.querySelector('[data-payment-rows]');
+    const paymentTemplate = document.querySelector('[data-payment-template]');
+    const addPayment = document.querySelector('[data-add-payment]');
+    const paymentSummary = document.querySelector('[data-payment-summary]');
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
     const formatMoney = (cents) => `R$ ${(cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     let queue = Promise.resolve();
@@ -17,24 +17,56 @@
     let uncertain = false;
     let saleTotal = Number(total.dataset.cents);
 
-    const updateChange = () => {
-        const match = cashInput.value.trim().match(/^(\d{1,10})(?:[,.](\d{1,2}))?$/);
-        if (!match) {
-            changePreview.textContent = '';
-            return;
-        }
-        const received = Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0'));
-        changePreview.textContent = received < saleTotal ? 'Valor recebido insuficiente.' : `Troco: ${formatMoney(received - saleTotal)}`;
+    let nextPaymentIndex = paymentRows.querySelectorAll('[data-payment-row]').length;
+    const parseMoney = (value) => {
+        const match = value.trim().match(/^(\d{1,10})(?:[,.](\d{1,2}))?$/);
+        return match ? Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0')) : null;
     };
-    cashInput.addEventListener('input', updateChange);
-    updateChange();
-
-    const updateCashField = () => {
-        cashField.hidden = paymentMethod.value !== 'cash';
-        cashInput.required = paymentMethod.value === 'cash';
+    const updatePayments = () => {
+        const rows = Array.from(paymentRows.querySelectorAll('[data-payment-row]'));
+        let sum = 0;
+        let complete = true;
+        rows.forEach((row) => {
+            const cash = row.querySelector('[data-payment-method]').value === 'cash';
+            const field = row.querySelector('[data-cash-field]');
+            const input = row.querySelector('[data-cash-input]');
+            const amountInput = row.querySelector('[data-payment-amount]');
+            const preview = row.querySelector('[data-change-preview]');
+            const amount = rows.length === 1 && !amountInput.value.trim() ? saleTotal : parseMoney(amountInput.value);
+            const received = parseMoney(input.value);
+            field.hidden = !cash;
+            input.disabled = !cash;
+            input.required = cash;
+            amountInput.required = rows.length > 1;
+            row.querySelector('[data-remove-payment]').hidden = rows.length === 1;
+            preview.textContent = !cash || amount === null || received === null ? '' :
+                (received < amount ? 'Valor recebido insuficiente.' : `Troco: ${formatMoney(received - amount)}`);
+            if (amount === null) complete = false;
+            else sum += amount;
+        });
+        if (rows.length === 1 || !complete) paymentSummary.textContent = '';
+        else if (sum === saleTotal) paymentSummary.textContent = 'Valores dos pagamentos conferem com o total.';
+        else if (sum < saleTotal) paymentSummary.textContent = `Falta informar: ${formatMoney(saleTotal - sum)}`;
+        else paymentSummary.textContent = `Valor excedente: ${formatMoney(sum - saleTotal)}`;
     };
-    paymentMethod.addEventListener('change', updateCashField);
-    updateCashField();
+    paymentRows.addEventListener('input', updatePayments);
+    paymentRows.addEventListener('change', updatePayments);
+    paymentRows.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-remove-payment]');
+        if (!button || paymentRows.querySelectorAll('[data-payment-row]').length <= 1) return;
+        button.closest('[data-payment-row]').remove();
+        updatePayments();
+    });
+    addPayment.addEventListener('click', () => {
+        const fragment = paymentTemplate.content.cloneNode(true);
+        fragment.querySelectorAll('[name]').forEach((field) => {
+            field.name = field.name.replace('__INDEX__', String(nextPaymentIndex));
+        });
+        nextPaymentIndex++;
+        paymentRows.append(fragment);
+        updatePayments();
+    });
+    updatePayments();
     finalizeForm.addEventListener('submit', (event) => {
         if (pending > 0 || uncertain) {
             event.preventDefault();
@@ -82,7 +114,7 @@
                 input.dataset.confirmed = data.quantity;
                 total.textContent = formatMoney(data.total_cents);
                 saleTotal = data.total_cents;
-                updateChange();
+                updatePayments();
                 list.replaceChildren(...data.items.map((item) => {
                     const element = document.createElement('li');
                     element.textContent = `${item.product_name} — ${item.quantity} × ${formatMoney(item.unit_price_cents)} — subtotal ${formatMoney(item.quantity * item.unit_price_cents)}`;

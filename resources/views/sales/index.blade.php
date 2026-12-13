@@ -56,17 +56,17 @@
                 <div class="checkout__total"><span>Total da venda</span><strong data-sale-total data-cents="{{ $sale->total_cents }}">R$ {{ number_format(intdiv($sale->total_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($sale->total_cents % 100), 2, '0', STR_PAD_LEFT) }}</strong></div>
                 <form class="product-form" method="post" action="{{ route('sales.finalize', $sale) }}" data-finalize-form>
                     @csrf
-                    <label class="product-form__field">Forma de pagamento
-                        <select name="payment_method" data-payment-method>
-                            @foreach ($paymentMethods as $method)
-                                <option value="{{ $method->code }}" @selected(old('payment_method') === $method->code)>{{ $method->name }}</option>
-                            @endforeach
-                        </select>
-                    </label>
-                    <label class="product-form__field" data-cash-field>Valor recebido em dinheiro
-                        <input name="received_amount" inputmode="decimal" placeholder="0,00" value="{{ old('received_amount') }}" data-cash-input>
-                        <span data-change-preview></span>
-                    </label>
+                    <p>Para dividir o pagamento, adicione as formas e informe o valor de cada parte.</p>
+                    <p>Com uma única forma, deixe o valor em branco para usar o total da venda.</p>
+                    @php($paymentRows = is_array(old('payments')) && count(old('payments')) ? old('payments') : [['payment_method' => 'cash']])
+                    <div data-payment-rows>
+                        @foreach ($paymentRows as $payment)
+                            @include('sales.payment-row', ['index' => $loop->index, 'payment' => is_array($payment) ? $payment : []])
+                        @endforeach
+                    </div>
+                    <template data-payment-template>@include('sales.payment-row', ['index' => '__INDEX__', 'payment' => []])</template>
+                    <button type="button" data-add-payment>Adicionar forma de pagamento</button>
+                    <p aria-live="polite" data-payment-summary></p>
                     <button type="submit" data-finalize-button>Finalizar venda</button>
                 </form>
                 <form method="post" action="{{ route('sales.cancel', $sale) }}">@csrf<button class="checkout__cancel" type="submit">Cancelar venda</button></form>
