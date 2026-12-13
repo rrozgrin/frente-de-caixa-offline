@@ -514,3 +514,8 @@ legend { padding: 0 0.4rem; font-weight: 700; }
 .data-table__form label { display: grid; gap: 0.25rem; font-size: 0.8rem; }
 .data-table__form input { min-height: 2.5rem; padding: 0.4rem; border: 1px solid #d5d0c5; border-radius: 0.4rem; font: inherit; }
 .data-table button { padding: 0.5rem 0.7rem; font-size: 0.8rem; }
+
+.data-table__actions { flex-wrap: nowrap; min-width: max-content; gap: 0.4rem; }
+.data-table .data-table__icon-action { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 1px solid #e5dece; border-radius: 0.5rem; background: #fff; color: #62502b; text-decoration: none; cursor: pointer; }
+.data-table .data-table__icon-action:hover { border-color: #dcad39; background: #fff3d1; color: #4b3500; }
+.data-table__icon { display: block; width: 1.2rem; height: 1.2rem; }

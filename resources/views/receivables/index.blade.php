@@ -28,14 +28,14 @@
 @else Pendente @if ($receivable->automatic_suspended) <p>Baixa automática suspensa para este recebimento.</p> @endif @endif
 </td><td>
 @if ($receivable->received_on)
-<form method="post" action="{{ route('receivables.pending', $receivable->id) }}">@csrf <button type="submit">Marcar como pendente</button></form>
+<form method="post" action="{{ route('receivables.pending', $receivable->id) }}">@csrf <button class="data-table__icon-action" type="submit" title="Marcar como pendente: venda nº {{ $receivable->sale_id }}" aria-label="Marcar como pendente: venda nº {{ $receivable->sale_id }}">@include('table-icon', ['icon' => 'undo'])</button></form>
 @else
 @if ($receivable->automatic_suspended)
-<form method="post" action="{{ route('receivables.resume-automatic', $receivable->id) }}">@csrf <button type="submit">Reativar baixa automática</button></form>
+<form method="post" action="{{ route('receivables.resume-automatic', $receivable->id) }}">@csrf <button class="data-table__icon-action" type="submit" title="Reativar baixa automática: venda nº {{ $receivable->sale_id }}" aria-label="Reativar baixa automática: venda nº {{ $receivable->sale_id }}">@include('table-icon', ['icon' => 'resume'])</button></form>
 @endif
 <form class="data-table__form" method="post" action="{{ route('receivables.settle', $receivable->id) }}">@csrf
 <label>Data de recebimento <input type="date" name="received_on" required value="{{ \Carbon\CarbonImmutable::now(config('app.report_timezone'))->format('Y-m-d') }}"></label>
-<button type="submit">Dar baixa manual</button></form>
+<button class="data-table__icon-action" type="submit" title="Dar baixa manual: venda nº {{ $receivable->sale_id }}" aria-label="Dar baixa manual: venda nº {{ $receivable->sale_id }}">@include('table-icon', ['icon' => 'confirm'])</button></form>
 @endif
 </td></tr>
 @empty <tr><td colspan="6" class="data-table__empty">Nenhuma conta a receber registrada.</td></tr> @endforelse

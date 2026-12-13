@@ -8,7 +8,7 @@
     @elseif ($movement->reversed_by_id) Corrigida pela movimentação nº {{ $movement->reversed_by_id }}.
     @elseif ($movement->linked_expense_id) Vinculada à despesa nº {{ $movement->linked_expense_id }}.
     @elseif ($activeSession)
-        <form method="post" action="{{ route('cash-sessions.movements.reverse', [$activeSession->id, $movement->id]) }}">@csrf <button type="submit">Corrigir movimentação</button></form>
+        <form method="post" action="{{ route('cash-sessions.movements.reverse', [$activeSession->id, $movement->id]) }}">@csrf <button class="data-table__icon-action" type="submit" title="Corrigir movimentação nº {{ $movement->id }}" aria-label="Corrigir movimentação nº {{ $movement->id }}">@include('table-icon', ['icon' => 'undo'])</button></form>
     @else — @endif
 </td></tr>
 @empty <tr><td colspan="6" class="data-table__empty">Nenhuma movimentação registrada.</td></tr> @endforelse

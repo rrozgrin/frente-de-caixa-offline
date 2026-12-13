@@ -20,7 +20,7 @@
 @else
 <form method="post" action="{{ route('stock-losses.correct', [$product, $loss->id]) }}">@csrf
 <label><input type="checkbox" name="confirm" value="1" required> Confirmo que esta perda foi registrada por engano e que as unidades devem voltar ao estoque.</label>
-<p><button type="submit">Corrigir perda</button></p></form>
+<p><button class="data-table__icon-action" type="submit" title="Corrigir perda nº {{ $loss->id }}" aria-label="Corrigir perda nº {{ $loss->id }}">@include('table-icon', ['icon' => 'undo'])</button></p></form>
 @endif
 </td></tr>
 @empty <tr><td colspan="6" class="data-table__empty">Nenhuma perda registrada para este produto.</td></tr> @endforelse

@@ -16,7 +16,7 @@
 <p><button type="submit">Restaurar backup</button></p>
 </form>
 <h2>Cópias disponíveis</h2>
-<div class="data-table-wrap"><table class="data-table"><thead><tr><th scope="col">Arquivo</th><th scope="col">Ação</th></tr></thead><tbody>@forelse ($backups as $backup)<tr><td>{{ $backup }}</td><td><a href="{{ route('backups.download', $backup) }}">Baixar backup</a></td></tr>@empty<tr><td colspan="2" class="data-table__empty">Nenhum backup criado.</td></tr>@endforelse</tbody></table></div>
+<div class="data-table-wrap"><table class="data-table"><thead><tr><th scope="col">Arquivo</th><th scope="col">Ação</th></tr></thead><tbody>@forelse ($backups as $backup)<tr><td>{{ $backup }}</td><td><a class="data-table__icon-action" href="{{ route('backups.download', $backup) }}" title="Baixar backup: {{ $backup }}" aria-label="Baixar backup: {{ $backup }}">@include('table-icon', ['icon' => 'download'])</a></td></tr>@empty<tr><td colspan="2" class="data-table__empty">Nenhum backup criado.</td></tr>@endforelse</tbody></table></div>
 <p><a href="{{ url('/') }}">Voltar ao início</a></p>
 </main>@include('receivables.poll')
 </body></html>
