@@ -7,6 +7,7 @@ use App\Http\Requests\StoreCashMovementRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -21,7 +22,40 @@ class CashSessionController extends Controller
         $movements = $session ? $this->movements($session->id) : collect();
         $expected = $session ? $session->opening_cash_cents + $cashSales + $this->movementBalance($movements) : 0;
 
-        return view('cash-sessions.index', compact('session', 'history', 'payments', 'movements', 'expected'));
+        $activeSession = $session;
+
+        return view('cash-sessions.index', compact('session', 'activeSession', 'history', 'payments', 'movements', 'expected'));
+    }
+
+    public function reverseMovement(int $id, int $movementId): RedirectResponse
+    {
+        DB::transaction(function () use ($id, $movementId): void {
+            $locked = DB::table('cash_sessions')->where('id', $id)->where('status', 'open')->update(['updated_at' => now()]);
+            if (! $locked) {
+                throw ValidationException::withMessages(['cash_session' => 'Abra um caixa para registrar a correção.']);
+            }
+            $movement = DB::table('cash_movements')->where('id', $movementId)->first();
+            if (! $movement) {
+                throw ValidationException::withMessages(['movement' => 'Movimentação não encontrada.']);
+            }
+            if (DB::table('expense_payments')->where('cash_movement_id', $movementId)->exists()) {
+                throw ValidationException::withMessages(['movement' => 'Esta retirada está vinculada a uma despesa e não pode ser corrigida separadamente.']);
+            }
+            if (DB::table('cash_movement_reversals')->where('original_movement_id', $movementId)->exists()) {
+                throw ValidationException::withMessages(['movement' => 'Esta movimentação já foi corrigida.']);
+            }
+            $reversalId = DB::table('cash_movements')->insertGetId([
+                'cash_session_id' => $id, 'operation_key' => (string) Str::uuid(),
+                'type' => $movement->type === 'deposit' ? 'withdrawal' : 'deposit',
+                'amount_cents' => $movement->amount_cents, 'description' => 'Correção da movimentação nº '.$movement->id,
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+            DB::table('cash_movement_reversals')->insert([
+                'original_movement_id' => $movementId, 'reversal_movement_id' => $reversalId, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        });
+
+        return redirect()->route('cash-sessions.index')->with('status', 'Correção registrada no caixa aberto.');
     }
 
     public function addMovement(StoreCashMovementRequest $request, int $id): RedirectResponse
@@ -78,13 +112,20 @@ class CashSessionController extends Controller
         abort_unless($session, 404);
         $payments = $this->payments($id);
         $movements = $this->movements($id);
+        $activeSession = DB::table('cash_sessions')->where('status', 'open')->first();
 
-        return view('cash-sessions.show', compact('session', 'payments', 'movements'));
+        return view('cash-sessions.show', compact('session', 'activeSession', 'payments', 'movements'));
     }
 
     private function movements(int $id): Collection
     {
-        return DB::table('cash_movements')->where('cash_session_id', $id)->orderBy('id')->get();
+        return DB::table('cash_movements')
+            ->leftJoin('cash_movement_reversals as reversed', 'reversed.original_movement_id', '=', 'cash_movements.id')
+            ->leftJoin('cash_movement_reversals as reversal', 'reversal.reversal_movement_id', '=', 'cash_movements.id')
+            ->leftJoin('expense_payments', 'expense_payments.cash_movement_id', '=', 'cash_movements.id')
+            ->where('cash_movements.cash_session_id', $id)
+            ->select('cash_movements.*', 'reversed.reversal_movement_id as reversed_by_id', 'reversal.original_movement_id as reverses_id', 'expense_payments.expense_id as linked_expense_id')
+            ->orderBy('cash_movements.id')->get();
     }
 
     private function movementBalance(Collection $movements): int

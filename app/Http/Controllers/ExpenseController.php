@@ -40,8 +40,10 @@ class ExpenseController extends Controller
         $methods = DB::table('payment_methods')->orderBy('id')->get();
         $cashSession = DB::table('cash_sessions')->where('status', 'open')->first();
         $availableMovements = DB::table('cash_movements')->leftJoin('expense_payments', 'expense_payments.cash_movement_id', '=', 'cash_movements.id')
+            ->leftJoin('cash_movement_reversals as reversed', 'reversed.original_movement_id', '=', 'cash_movements.id')
+            ->leftJoin('cash_movement_reversals as reversal', 'reversal.reversal_movement_id', '=', 'cash_movements.id')
             ->where('cash_movements.type', 'withdrawal')->where('cash_movements.amount_cents', $expense->amount_cents)
-            ->whereNull('expense_payments.id')->select('cash_movements.*')->orderByDesc('cash_movements.id')->get();
+            ->whereNull('expense_payments.id')->whereNull('reversed.id')->whereNull('reversal.id')->select('cash_movements.*')->orderByDesc('cash_movements.id')->get();
 
         return view('expenses.form', compact('expense', 'payment', 'methods', 'cashSession', 'availableMovements'));
     }
@@ -85,7 +87,8 @@ class ExpenseController extends Controller
             }
             if (! empty($data['linked_movement'])) {
                 $movement = DB::table('cash_movements')->where('id', $data['linked_movement'])->where('type', 'withdrawal')->where('amount_cents', $expense->amount_cents)->first();
-                if (! $movement || DB::table('expense_payments')->where('cash_movement_id', $data['linked_movement'])->exists()) {
+                if (! $movement || DB::table('expense_payments')->where('cash_movement_id', $data['linked_movement'])->exists()
+                    || DB::table('cash_movement_reversals')->where('original_movement_id', $data['linked_movement'])->orWhere('reversal_movement_id', $data['linked_movement'])->exists()) {
                     throw ValidationException::withMessages(['linked_movement' => 'Retirada indisponível ou com valor diferente da despesa.']);
                 }
                 $movementId = $movement->id;

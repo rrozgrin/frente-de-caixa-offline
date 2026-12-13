@@ -4,6 +4,7 @@
 @php($money = fn ($cents) => ($cents < 0 ? '- R$ ' : 'R$ ').number_format(intdiv(abs($cents), 100), 0, ',', '.').','.str_pad((string) (abs($cents) % 100), 2, '0', STR_PAD_LEFT))
 <h1>Caixa nº {{ $session->id }} fechado</h1>
 @if (session('status')) <p role="status">{{ session('status') }}</p> @endif
+@if ($errors->any()) <div role="alert">@foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div> @endif
 <p>Aberto em {{ \Carbon\CarbonImmutable::parse($session->opened_at, 'UTC')->setTimezone(config('app.report_timezone'))->format('d/m/Y H:i') }} e fechado em {{ \Carbon\CarbonImmutable::parse($session->closed_at, 'UTC')->setTimezone(config('app.report_timezone'))->format('d/m/Y H:i') }}.</p>
 <p>Valor inicial: {{ $money($session->opening_cash_cents) }}</p>
 <h2>Vendas por forma de pagamento</h2>
