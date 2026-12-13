@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\FinancialReportRequest;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -31,7 +32,8 @@ class FinancialReportController extends Controller
                 ->selectRaw('SUM(amount_cents) AS gross_cents, SUM(fee_cents) AS fees_cents')
                 ->groupBy('payment_method_id', 'payment_method_name')
                 ->orderBy('payment_method_name')->get();
-            $losses = DB::table('stock_losses')->where('created_at', '>=', $from)->where('created_at', '<', $until);
+            $losses = DB::table('stock_losses')->where('created_at', '>=', $from)->where('created_at', '<', $until)
+                ->whereNotExists(fn (Builder $query) => $query->selectRaw('1')->from('stock_loss_corrections')->whereColumn('stock_loss_corrections.stock_loss_id', 'stock_losses.id'));
             $lossCost = (int) (clone $losses)->sum('cost_cents');
             $lostRevenue = (int) (clone $losses)->selectRaw('COALESCE(SUM(quantity * unit_sale_price_cents), 0) AS total')->value('total');
             $expenses = (int) DB::table('expenses')->where('expense_date', '>=', $start)->where('expense_date', '<=', $end)->sum('amount_cents');

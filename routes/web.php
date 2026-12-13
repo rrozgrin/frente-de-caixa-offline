@@ -57,6 +57,9 @@ Route::resource('expenses', ExpenseController::class)->only(['index', 'create', 
 Route::post('/expenses/{expense}/settle', [ExpenseController::class, 'settle'])->name('expenses.settle');
 Route::get('/products/{product}/stock-entries', [StockEntryController::class, 'index'])->name('stock-entries.index');
 Route::get('/products/{product}/stock-entries/create', [StockEntryController::class, 'create'])->name('stock-entries.create');
+Route::get('/products/{product}/stock-entries/{entry}/edit', [StockEntryController::class, 'edit'])->whereNumber('entry')->name('stock-entries.edit');
+Route::put('/products/{product}/stock-entries/{entry}', [StockEntryController::class, 'update'])->whereNumber('entry')->name('stock-entries.update');
 Route::post('/products/{product}/stock-entries', [StockEntryController::class, 'store'])->name('stock-entries.store');
 Route::get('/products/{product}/stock-losses/create', [StockLossController::class, 'create'])->name('stock-losses.create');
 Route::post('/products/{product}/stock-losses', [StockLossController::class, 'store'])->name('stock-losses.store');
+Route::post('/products/{product}/stock-losses/{loss}/correct', [StockLossController::class, 'correct'])->whereNumber('loss')->name('stock-losses.correct');

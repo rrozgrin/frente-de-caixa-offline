@@ -16,7 +16,7 @@ class StoreStockEntryRequest extends FormRequest
     {
         return [
             'origin' => ['required', Rule::in(['purchase', 'production'])],
-            'quantity' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'quantity' => ['required', 'integer', $this->routeIs('stock-entries.update') ? 'min:0' : 'min:1', 'max:1000000'],
             'unit_cost' => ['required', 'regex:/^[0-9]{1,7}([,.][0-9]{1,2})?$/'],
         ];
     }
