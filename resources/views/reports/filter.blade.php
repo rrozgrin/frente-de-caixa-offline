@@ -5,3 +5,4 @@
     <label class="report-filter__field">Data final <input type="date" name="end" required value="{{ old('end', $end) }}"></label>
     <button type="submit">Consultar</button>
 </form>
+<p class="report__period">Período consultado: {{ \Carbon\CarbonImmutable::parse($start)->format('d/m/Y') }} a {{ \Carbon\CarbonImmutable::parse($end)->format('d/m/Y') }}</p>
