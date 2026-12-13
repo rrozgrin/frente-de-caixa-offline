@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Produtos</title><link rel="stylesheet" href="{{ asset('css/app.css') }}"></head>
-<body><main class="products"><h1 class="products__title">Produtos</h1>
+<body>
+@include('navigation')
+<main class="products"><h1 class="products__title">Produtos</h1>
 @if (session('status')) <p role="status">{{ session('status') }}</p> @endif
 <a href="{{ route('products.create') }}">Cadastrar produto</a>
 <form class="product-search" action="{{ route('products.index') }}" method="get">

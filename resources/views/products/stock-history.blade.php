@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
+@include('navigation')
+
 <main class="products">
     <h1>Histórico de entradas</h1>
     @if (session('status')) <p role="status">{{ session('status') }}</p> @endif

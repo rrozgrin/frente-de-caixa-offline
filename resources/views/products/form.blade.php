@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Produto</title><link rel="stylesheet" href="{{ asset('css/app.css') }}"></head>
-<body><main class="products"><h1>{{ $product->exists ? 'Editar produto' : 'Cadastrar produto' }}</h1>
+<body>
+@include('navigation')
+<main class="products"><h1>{{ $product->exists ? 'Editar produto' : 'Cadastrar produto' }}</h1>
 @if ($errors->any()) <div role="alert"><p>Revise os campos informados.</p><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div> @endif
 <form class="product-form" method="post" action="{{ $product->exists ? route('products.update', $product) : route('products.store') }}">
 @csrf @if ($product->exists) @method('PUT') @endif

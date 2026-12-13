@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Taxas de pagamento</title><link rel="stylesheet" href="{{ asset('css/app.css') }}"></head>
-<body><main class="products">
+<body>
+@include('navigation')
+<main class="products">
 <h1>Taxas de pagamento</h1>
 <p>Informe a taxa percentual de cada forma de pagamento. Exemplo: 2,50 para 2,50%.</p>
 @if (session('status')) <p role="status">{{ session('status') }}</p> @endif

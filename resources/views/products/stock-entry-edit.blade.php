@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Corrigir entrada</title><link rel="stylesheet" href="{{ asset('css/app.css') }}"></head>
-<body><main class="products"><h1>Corrigir entrada de estoque</h1>
+<body>
+@include('navigation')
+<main class="products"><h1>Corrigir entrada de estoque</h1>
 <p>Produto: {{ $product->name }}. Quantidade já utilizada desta entrada: {{ $stockEntry->quantity - $stockEntry->remaining_quantity }}.</p>
 <p>O custo corrigido será usado nas próximas saídas. Vendas e perdas já registradas mantêm seus custos anteriores.</p>
 @if ($errors->any()) <div role="alert"><p>Confira os dados informados.</p><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div> @endif

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Backups</title><link rel="stylesheet" href="{{ asset('css/app.css') }}"></head>
-<body><main class="products">
+<body>
+@include('navigation')
+<main class="products">
 <h1>Backups do banco de dados</h1>
 @if (session('status')) <p role="status">{{ session('status') }}</p> @endif
 @if ($errors->any()) <div role="alert">@foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div> @endif

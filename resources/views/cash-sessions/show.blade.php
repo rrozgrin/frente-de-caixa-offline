@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Caixa fechado</title><link rel="stylesheet" href="{{ asset('css/app.css') }}"></head>
-<body><main class="products">
+<body>
+@include('navigation')
+<main class="products">
 @php($money = fn ($cents) => ($cents < 0 ? '- R$ ' : 'R$ ').number_format(intdiv(abs($cents), 100), 0, ',', '.').','.str_pad((string) (abs($cents) % 100), 2, '0', STR_PAD_LEFT))
 <h1>Caixa nº {{ $session->id }} fechado</h1>
 @if (session('status')) <p role="status">{{ session('status') }}</p> @endif

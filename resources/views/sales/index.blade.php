@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
+@include('navigation')
+
 <main class="checkout">
     <header class="checkout__header">
         <div><a class="checkout__back" href="{{ url('/') }}">← Início</a><h1>Frente de caixa</h1></div>

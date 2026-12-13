@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Movimentações em dinheiro</title><link rel="stylesheet" href="{{ asset('css/app.css') }}"></head>
-<body><main class="products">
+<body>
+@include('navigation')
+<main class="products">
 <h1>Movimentações em dinheiro</h1>
 <p><a href="{{ route('reports.financial') }}">Voltar ao relatório financeiro</a> | <a href="{{ url('/') }}">Início</a></p>
 @if ($errors->any()) <div role="alert"><p>Informe um período válido com data inicial e final.</p></div> @endif
