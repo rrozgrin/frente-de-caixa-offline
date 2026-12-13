@@ -73,6 +73,15 @@ class SaleController extends Controller
         return redirect()->route('sales.index');
     }
 
+    public function clear(Sale $sale, SaleService $sales): RedirectResponse
+    {
+        if (! $sales->clear($sale)) {
+            return redirect()->route('sales.index')->withErrors(['sale' => 'Esta venda já foi encerrada e não pode ser limpa.']);
+        }
+
+        return redirect()->route('sales.index')->with('status', 'Venda limpa. Você pode começar novamente.');
+    }
+
     public function cancel(Sale $sale, SaleService $sales): RedirectResponse
     {
         if (! $sales->cancel($sale)) {

@@ -26,6 +26,7 @@ Route::put('/payment-methods', [PaymentMethodController::class, 'update'])->name
 Route::get('/sales', [SaleController::class, 'index'])->name('sales.index');
 Route::post('/sales', [SaleController::class, 'store'])->name('sales.store');
 Route::put('/sales/{sale}/items/{product}', [SaleController::class, 'updateItem'])->name('sales.items.update');
+Route::post('/sales/{sale}/clear', [SaleController::class, 'clear'])->name('sales.clear');
 Route::post('/sales/{sale}/cancel', [SaleController::class, 'cancel'])->name('sales.cancel');
 Route::post('/sales/{sale}/finalize', [SaleController::class, 'finalize'])->name('sales.finalize');
 Route::get('/sale-history', [SaleHistoryController::class, 'index'])->name('sale-history.index');

@@ -73,6 +73,7 @@
                     <p aria-live="polite" data-payment-summary></p>
                     <button type="submit" data-finalize-button>Finalizar venda</button>
                 </form>
+                <form method="post" action="{{ route('sales.clear', $sale) }}" data-clear-sale-form>@csrf<button class="checkout__clear" type="submit" data-clear-sale-button>Limpar e recomeçar venda</button></form>
                 <form method="post" action="{{ route('sales.cancel', $sale) }}">@csrf<button class="checkout__cancel" type="submit">Cancelar venda</button></form>
             </section>
         </div>

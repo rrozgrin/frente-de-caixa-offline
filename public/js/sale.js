@@ -7,6 +7,8 @@
     const itemCount = document.querySelector('[data-sale-count]');
     const saving = document.querySelector('[data-sale-saving]');
     const cancel = document.querySelector('form[action$="/cancel"] button');
+    const clearForm = document.querySelector('[data-clear-sale-form]');
+    const clearButton = document.querySelector('[data-clear-sale-button]');
     const finalizeForm = document.querySelector('[data-finalize-form]');
     const finalizeButton = document.querySelector('[data-finalize-button]');
     const paymentRows = document.querySelector('[data-payment-rows]');
@@ -77,6 +79,17 @@
         }
         finalizeButton.disabled = true;
         cancel.disabled = true;
+        clearButton.disabled = true;
+        container.querySelectorAll('button, input').forEach((control) => { control.disabled = true; });
+    });
+    clearForm.addEventListener('submit', (event) => {
+        if (pending > 0 || uncertain || !window.confirm('Limpar todos os itens e recomeçar esta venda?')) {
+            event.preventDefault();
+            return;
+        }
+        clearButton.disabled = true;
+        finalizeButton.disabled = true;
+        cancel.disabled = true;
         container.querySelectorAll('button, input').forEach((control) => { control.disabled = true; });
     });
 
@@ -98,6 +111,7 @@
         pending++;
         saving.hidden = false;
         cancel.disabled = true;
+        clearButton.disabled = true;
         finalizeButton.disabled = true;
         queue = queue.then(async () => {
             if (uncertain) return;
@@ -150,7 +164,7 @@
                     error.textContent = `${failure.message} Confira a venda antes de continuar.`;
                 }
             }
-        }).finally(() => { pending--; saving.hidden = pending === 0; cancel.disabled = pending > 0 || uncertain; finalizeButton.disabled = pending > 0 || uncertain; });
+        }).finally(() => { pending--; saving.hidden = pending === 0; cancel.disabled = pending > 0 || uncertain; clearButton.disabled = pending > 0 || uncertain; finalizeButton.disabled = pending > 0 || uncertain; });
     }
 
     search.addEventListener('keydown', (event) => {

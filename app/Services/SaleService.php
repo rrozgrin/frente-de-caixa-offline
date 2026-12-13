@@ -89,6 +89,21 @@ class SaleService
         });
     }
 
+    public function clear(Sale $sale): bool
+    {
+        return DB::transaction(function () use ($sale): bool {
+            $locked = DB::table('sales')->where('id', $sale->id)->where('status', 'open')
+                ->update(['total_cents' => 0, 'updated_at' => now()]);
+            if (! $locked) {
+                return false;
+            }
+
+            DB::table('sale_items')->where('sale_id', $sale->id)->delete();
+
+            return true;
+        });
+    }
+
     public function setItemQuantity(Sale $sale, Product $product, int $quantity): array
     {
         return DB::transaction(function () use ($sale, $product, $quantity): array {

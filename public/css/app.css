@@ -486,6 +486,7 @@ legend { padding: 0 0.4rem; font-weight: 700; }
 .checkout__summary .checkout__hint { line-height: 1.5; }
 .checkout__summary [data-finalize-button] { min-height: 3.2rem; font-size: 1rem; }
 .checkout__cancel { width: 100%; background: #fff; }
+.checkout__clear { width: 100%; margin-top: 0.75rem; border-color: #ded8ca; background: #fff; }
 .checkout__start { max-width: 42rem; padding: 2rem; }
 .checkout__start p:not(.checkout__eyebrow) { color: #706a5e; }
 @media (max-width: 1100px) {
