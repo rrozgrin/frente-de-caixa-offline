@@ -10,6 +10,35 @@ class ProductTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_listing_uses_next_fifo_cost_and_shows_unit_gross_profit(): void
+    {
+        $product = Product::factory()->create(['price_cents' => 1000]);
+        $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 1, 'unit_cost' => '4'])->assertSessionHasNoErrors();
+        $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 1, 'unit_cost' => '5'])->assertSessionHasNoErrors();
+
+        $this->get(route('products.index'))->assertOk()->assertSee('R$ 4,00')->assertSee('R$ 6,00')->assertSee('60,00%');
+        $this->post(route('stock-losses.store', $product), ['quantity' => 1, 'reason' => 'Perda'])->assertSessionHasNoErrors();
+        $this->get(route('products.index'))->assertOk()->assertSee('R$ 5,00')->assertSee('50,00%')->assertDontSee('60,00%');
+        $this->post(route('stock-losses.store', $product), ['quantity' => 1, 'reason' => 'Perda'])->assertSessionHasNoErrors();
+        $this->get(route('products.index'))->assertOk()->assertSee('R$ 5,00')->assertSee('50,00%');
+    }
+
+    public function test_profit_handles_missing_cost_zero_values_and_sales_below_cost(): void
+    {
+        $unknown = Product::factory()->create(['name' => 'Sem custo', 'price_cents' => 1000]);
+        $free = Product::factory()->create(['name' => 'Gratuito', 'price_cents' => 0]);
+        $loss = Product::factory()->create(['name' => 'Abaixo do custo', 'price_cents' => 400]);
+        $zeroCost = Product::factory()->create(['name' => 'Custo zero', 'price_cents' => 1000]);
+        foreach ([[$free, '2'], [$loss, '5'], [$zeroCost, '0']] as [$product, $cost]) {
+            $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 1, 'unit_cost' => $cost])->assertSessionHasNoErrors();
+        }
+
+        $this->get(route('products.index', ['search' => $unknown->name]))->assertOk()->assertSee('—')->assertDontSee('%</td>', false);
+        $this->get(route('products.index', ['search' => $free->name]))->assertOk()->assertSee('- R$ 2,00')->assertDontSee('%</td>', false);
+        $this->get(route('products.index', ['search' => $loss->name]))->assertOk()->assertSee('- R$ 1,00')->assertSee('-25,00%');
+        $this->get(route('products.index', ['search' => $zeroCost->name]))->assertOk()->assertSee('R$ 0,00')->assertSee('100,00%');
+    }
+
     public function test_search_finds_name_internal_code_and_barcode(): void
     {
         Product::factory()->create(['name' => 'Carne', 'internal_code' => '001', 'barcode' => '789123']);

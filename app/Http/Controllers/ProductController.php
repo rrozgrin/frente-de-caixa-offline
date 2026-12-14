@@ -6,6 +6,7 @@ use App\Http\Requests\ProductRequest;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -14,7 +15,12 @@ class ProductController extends Controller
     {
         $validated = $request->validate(['search' => ['nullable', 'string', 'max:255']]);
         $search = trim($validated['search'] ?? '');
-        $query = Product::query();
+        $query = Product::query()->addSelect([
+            'next_cost_cents' => DB::table('stock_entries')->select('unit_cost_cents')
+                ->whereColumn('product_id', 'products.id')->where('remaining_quantity', '>', 0)->orderBy('id')->limit(1),
+            'last_cost_cents' => DB::table('stock_entries')->select('unit_cost_cents')
+                ->whereColumn('product_id', 'products.id')->orderByDesc('id')->limit(1),
+        ]);
 
         if ($search !== '') {
             $pattern = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search).'%';
@@ -25,7 +31,15 @@ class ProductController extends Controller
             });
         }
 
-        return view('products.index', ['products' => $query->orderBy('display_order')->orderBy('name')->get(), 'search' => $search]);
+        $products = $query->orderBy('display_order')->orderBy('name')->get();
+        foreach ($products as $product) {
+            $product->cost_cents = $product->next_cost_cents ?? $product->last_cost_cents;
+            $product->profit_cents = $product->cost_cents === null ? null : $product->price_cents - $product->cost_cents;
+            $product->profit_percentage = $product->profit_cents === null || $product->price_cents === 0
+                ? null : $product->profit_cents * 100 / $product->price_cents;
+        }
+
+        return view('products.index', compact('products', 'search'));
     }
 
     public function create(): View

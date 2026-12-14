@@ -8,7 +8,9 @@
 </head>
 <body>
 @include('navigation')
-@php($money = fn ($cents) => 'R$ '.number_format(intdiv($cents, 100), 0, ',', '.').','.str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT))
+@php
+    $money = fn ($cents) => ($cents < 0 ? '- R$ ' : 'R$ ').number_format(intdiv(abs($cents), 100), 0, ',', '.').','.str_pad((string) (abs($cents) % 100), 2, '0', STR_PAD_LEFT);
+@endphp
 <main class="sale-detail">
     <header class="sale-detail__header">
         <div><a class="sale-detail__back" href="{{ route('sale-history.index') }}">← Voltar ao histórico</a><p class="sale-detail__eyebrow">HISTÓRICO / DETALHES</p><h1>Venda nº {{ $sale->id }}</h1><p class="sale-detail__date">{{ $sale->status === 'finalized' ? 'Finalizada' : 'Cancelada' }} em {{ \Carbon\CarbonImmutable::parse($sale->status === 'canceled' ? $sale->canceled_at : $sale->finalized_at, 'UTC')->setTimezone($timezone)->format('d/m/Y H:i') }} ({{ $timezone }})</p></div>
@@ -22,20 +24,26 @@
     <section class="sale-detail__section" aria-labelledby="sale-items-title">
         <div class="sale-detail__section-heading"><div><p class="sale-detail__eyebrow">PRODUTOS</p><h2 id="sale-items-title">Itens da venda</h2></div></div>
         <div class="data-table-wrap"><table class="data-table">
-            <thead><tr><th scope="col">Produto e custo</th><th scope="col">Quantidade</th><th scope="col">Preço unitário</th><th scope="col">Subtotal</th></tr></thead>
+            <thead><tr><th scope="col">Produto</th><th scope="col">Quantidade</th><th scope="col">Preço de venda unit.</th><th scope="col">Custo unit. médio</th><th scope="col">Subtotal</th><th scope="col">Custo total</th><th scope="col">Lucro bruto (R$)</th><th scope="col">Lucro bruto (%)</th></tr></thead>
             <tbody>@forelse ($items as $item)
-                @php($subtotal = $item->quantity * $item->unit_price_cents)
-                <tr><td><strong>{{ $item->product_name }}</strong>
-                    @if ($sale->finalized_at)
-                        @php($itemAllocations = $allocations->get($item->id, collect()))
-                        @if ($itemAllocations->isNotEmpty())
-                            @php($itemCost = $itemAllocations->sum(fn ($allocation) => $allocation->quantity * $allocation->unit_cost_cents))
-                            <div class="sale-detail__cost"><p>Custo total registrado: {{ $money($itemCost) }}</p><ul>@foreach ($itemAllocations as $allocation)<li>Entrada nº {{ $allocation->stock_entry_id }} — {{ $allocation->quantity }} × {{ $money($allocation->unit_cost_cents) }} de custo</li>@endforeach</ul></div>
-                        @else <p class="sale-detail__cost">Custo das entradas não disponível.</p> @endif
-                    @endif
-                </td><td>{{ $item->quantity }}</td><td class="data-table__number">{{ $money($item->unit_price_cents) }}</td><td class="data-table__number">{{ $money($subtotal) }}</td></tr>
-            @empty <tr><td colspan="4" class="data-table__empty">Nenhum item registrado.</td></tr> @endforelse</tbody>
+                @php
+                    $subtotal = $item->quantity * $item->unit_price_cents;
+                    $hasCost = $item->quantity > 0 && $item->allocated_units === $item->quantity;
+                    $profit = $hasCost ? $subtotal - $item->cost_cents : null;
+                @endphp
+                <tr>
+                    <td><strong>{{ $item->product_name }}</strong></td>
+                    <td>{{ $item->quantity }}</td>
+                    <td class="data-table__number">{{ $money($item->unit_price_cents) }}</td>
+                    <td class="data-table__number">{{ $hasCost ? $money((int) round($item->cost_cents / $item->quantity)) : '—' }}</td>
+                    <td class="data-table__number">{{ $money($subtotal) }}</td>
+                    <td class="data-table__number">{{ $hasCost ? $money($item->cost_cents) : '—' }}</td>
+                    <td class="data-table__number">{{ $profit === null ? '—' : $money($profit) }}</td>
+                    <td class="data-table__number">{{ $profit === null || $subtotal === 0 ? '—' : number_format($profit * 100 / $subtotal, 2, ',', '.').'%' }}</td>
+                </tr>
+            @empty <tr><td colspan="8" class="data-table__empty">Nenhum item registrado.</td></tr> @endforelse</tbody>
         </table></div>
+        <p class="sale-detail__cost">Custo histórico registrado na finalização. O custo unitário médio é arredondado para exibição. O lucro considera o subtotal menos o custo total, antes de taxas e despesas, e seu percentual é calculado sobre o subtotal. Custos incompletos aparecem como —.</p>
     </section>
 
     <section class="sale-detail__section" aria-labelledby="sale-payments-title">
