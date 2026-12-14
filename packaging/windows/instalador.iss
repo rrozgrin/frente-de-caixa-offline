@@ -19,8 +19,8 @@ WizardStyle=modern
 Source: "{#PackageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\La Salteñita"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File ""{app}\Iniciar.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\la-saltenita.ico"
-Name: "{autodesktop}\La Salteñita"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File ""{app}\Iniciar.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\la-saltenita.ico"
+Name: "{autoprograms}\La Salteñita"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File ""{app}\Iniciar.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\la-saltenita-atalho.ico"
+Name: "{autodesktop}\La Salteñita"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File ""{app}\Iniciar.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\la-saltenita-atalho.ico"
 
 [Code]
 function InitializeSetup(): Boolean;

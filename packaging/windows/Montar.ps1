@@ -71,6 +71,7 @@ try {
     } finally { Pop-Location }
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Iniciar.ps1') -Destination $package
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'la-saltenita.ico') -Destination $package
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'la-saltenita.ico') -Destination (Join-Path $package 'la-saltenita-atalho.ico')
     & $compilerPath ("/DPackageDir=$package") (Join-Path $PSScriptRoot 'instalador.iss')
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar o instalador.' }
 } catch {

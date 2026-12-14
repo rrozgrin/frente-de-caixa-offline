@@ -13,10 +13,11 @@ WizardStyle=modern
 [Files]
 Source: "Iniciar.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "la-saltenita.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "la-saltenita.ico"; DestDir: "{app}"; DestName: "la-saltenita-atalho.ico"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\La Salteñita"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File ""{app}\Iniciar.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\la-saltenita.ico"
-Name: "{autodesktop}\La Salteñita"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File ""{app}\Iniciar.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\la-saltenita.ico"
+Name: "{autoprograms}\La Salteñita"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File ""{app}\Iniciar.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\la-saltenita-atalho.ico"
+Name: "{autodesktop}\La Salteñita"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File ""{app}\Iniciar.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\la-saltenita-atalho.ico"
 
 [Code]
 function InitializeSetup(): Boolean;
