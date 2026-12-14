@@ -17,6 +17,7 @@ class StockCorrectionTest extends TestCase
         $product = Product::factory()->create(['price_cents' => 1000]);
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 5, 'unit_cost' => '4']);
         $entry = DB::table('stock_entries')->first();
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::where('status', 'open')->firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 2]);

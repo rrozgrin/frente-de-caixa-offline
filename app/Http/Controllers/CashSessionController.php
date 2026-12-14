@@ -87,7 +87,9 @@ class CashSessionController extends Controller
         $now = now();
         $inserted = DB::affectingStatement("INSERT INTO cash_sessions (status, opening_cash_cents, opened_at, created_at, updated_at) VALUES ('open', ?, ?, ?, ?) ON CONFLICT (status) WHERE status = 'open' DO NOTHING", [$request->amountCents(), $now, $now, $now]);
 
-        return redirect()->route('cash-sessions.index')->with('status', $inserted ? 'Caixa aberto.' : 'Já existe um caixa aberto.');
+        $destination = $request->input('return_to') === 'sales' ? 'sales.index' : 'cash-sessions.index';
+
+        return redirect()->route($destination)->with('status', $inserted ? 'Caixa aberto.' : 'Já existe um caixa aberto.');
     }
 
     public function close(CashAmountRequest $request, int $id): RedirectResponse

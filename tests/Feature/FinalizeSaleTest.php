@@ -18,6 +18,7 @@ class FinalizeSaleTest extends TestCase
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 2, 'unit_cost' => '4,00']);
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 2, 'unit_cost' => '5,00']);
         DB::table('payment_methods')->where('code', 'cash')->update(['fee_basis_points' => 250]);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 3])->assertOk();
@@ -42,6 +43,7 @@ class FinalizeSaleTest extends TestCase
         foreach ([$first, $second] as $product) {
             $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 1, 'unit_cost' => '4']);
         }
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::firstOrFail();
         foreach ([$first, $second] as $product) {
@@ -58,6 +60,7 @@ class FinalizeSaleTest extends TestCase
 
     public function test_empty_sale_cannot_be_finalized(): void
     {
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $this->post(route('sales.finalize', Sale::firstOrFail()), ['payment_method' => 'pix'])->assertSessionHasErrors('sale');
     }
@@ -67,6 +70,7 @@ class FinalizeSaleTest extends TestCase
         $product = Product::factory()->create(['price_cents' => 999]);
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 1, 'unit_cost' => '4']);
         DB::table('payment_methods')->where('code', 'credit')->update(['fee_basis_points' => 250]);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1]);

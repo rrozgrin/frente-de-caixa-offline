@@ -21,6 +21,7 @@ class CashFlowReportTest extends TestCase
         $this->post(route('cash-sessions.store'), ['amount' => '50']);
         $session = DB::table('cash_sessions')->first();
         foreach (['cash', 'pix'] as $method) {
+            $this->post(route('cash-sessions.store'), ['amount' => '0']);
             $this->post(route('sales.store'));
             $sale = Sale::where('status', 'open')->firstOrFail();
             $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1]);

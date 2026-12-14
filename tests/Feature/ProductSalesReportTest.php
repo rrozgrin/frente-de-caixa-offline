@@ -18,6 +18,7 @@ class ProductSalesReportTest extends TestCase
         $product = Product::factory()->create(['name' => 'Carne', 'price_cents' => 1000]);
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 2, 'unit_cost' => '4']);
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 2, 'unit_cost' => '5']);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::where('status', 'open')->firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 3]);
@@ -35,6 +36,7 @@ class ProductSalesReportTest extends TestCase
 
     public function test_cancelled_sales_are_excluded_and_invalid_dates_rejected(): void
     {
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::firstOrFail();
         $this->post(route('sales.cancel', $sale));

@@ -19,6 +19,7 @@ class ReceivableTest extends TestCase
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 4, 'unit_cost' => '4']);
         DB::table('payment_methods')->where('code', 'credit')->update(['fee_basis_points' => 250]);
         foreach (['pix', 'debit', 'credit', 'cash'] as $method) {
+            $this->post(route('cash-sessions.store'), ['amount' => '0']);
             $this->post(route('sales.store'));
             $sale = Sale::where('status', 'open')->firstOrFail();
             $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1])->assertOk();
@@ -43,6 +44,7 @@ class ReceivableTest extends TestCase
         $this->travelTo(now()->setTimezone('UTC')->setDate(2026, 6, 5)->setTime(15, 0));
         $product = Product::factory()->create(['price_cents' => 1000]);
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 2, 'unit_cost' => '4']);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::where('status', 'open')->firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1]);
@@ -53,6 +55,7 @@ class ReceivableTest extends TestCase
         $this->post(route('receivables.settle', $old->id), ['received_on' => '2026-06-06'])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('receivables', ['id' => $old->id, 'received_on' => '2026-06-06', 'settlement_type' => 'manual']);
         $this->post(route('receivables.settle', $old->id), ['received_on' => '2026-06-07'])->assertSessionHasErrors('receivable');
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::where('status', 'open')->firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1]);
@@ -65,6 +68,7 @@ class ReceivableTest extends TestCase
         $this->travelTo(now()->setTimezone('UTC')->setDate(2026, 6, 5)->setTime(15, 0));
         $product = Product::factory()->create(['price_cents' => 1000]);
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 1, 'unit_cost' => '4']);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::where('status', 'open')->firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1]);
@@ -83,6 +87,7 @@ class ReceivableTest extends TestCase
         $this->travelTo(now()->setTimezone('UTC')->setDate(2026, 6, 5)->setTime(15, 0));
         $product = Product::factory()->create(['price_cents' => 1000]);
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 1, 'unit_cost' => '4']);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::where('status', 'open')->firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1]);
@@ -101,6 +106,7 @@ class ReceivableTest extends TestCase
     {
         $product = Product::factory()->create(['price_cents' => 1000]);
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 1, 'unit_cost' => '4']);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::where('status', 'open')->firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1]);

@@ -19,6 +19,7 @@ class SplitPaymentTest extends TestCase
         DB::table('payment_methods')->where('code', 'pix')->update(['fee_basis_points' => 200]);
         $this->post(route('cash-sessions.store'), ['amount' => '50']);
         $cash = DB::table('cash_sessions')->first();
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1])->assertOk();
@@ -49,6 +50,7 @@ class SplitPaymentTest extends TestCase
     {
         $product = Product::factory()->create(['price_cents' => 5000]);
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 1, 'unit_cost' => '20']);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1]);
@@ -80,6 +82,7 @@ class SplitPaymentTest extends TestCase
         $product = Product::factory()->create(['price_cents' => 100]);
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 1, 'unit_cost' => '0,50']);
         DB::table('payment_methods')->where('code', 'credit')->update(['fee_basis_points' => 100]);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1]);
@@ -96,6 +99,7 @@ class SplitPaymentTest extends TestCase
     public function test_payment_drawer_restores_parts_after_server_rejects_total(): void
     {
         $product = Product::factory()->create(['price_cents' => 5000, 'stock_quantity' => 1]);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1])->assertOk();

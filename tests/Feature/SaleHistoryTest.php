@@ -28,6 +28,7 @@ class SaleHistoryTest extends TestCase
     {
         $product = Product::factory()->create(['name' => 'Carne', 'price_cents' => 1000]);
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 1, 'unit_cost' => '4']);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1]);
@@ -42,6 +43,7 @@ class SaleHistoryTest extends TestCase
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 2, 'unit_cost' => '4,00']);
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 2, 'unit_cost' => '5,00']);
         DB::table('payment_methods')->where('code', 'pix')->update(['fee_basis_points' => 250]);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 3]);

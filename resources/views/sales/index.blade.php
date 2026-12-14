@@ -13,12 +13,27 @@
 <main class="checkout">
     <header class="checkout__header">
         <div><p class="checkout__eyebrow">OPERAÇÃO DA LOJA</p><h1>Frente de caixa</h1><p class="checkout__subtitle">Selecione os produtos e acompanhe a venda em tempo real.</p></div>
-        @if ($sale) <span class="checkout__status">Venda nº {{ $sale->id }} aberta.</span> @endif
+        <div class="checkout__session-info">
+            @if ($cashSession) <span class="checkout__status">Caixa: {{ $cashSession->id }}</span> @endif
+            @if ($sale && $cashSession) <span class="checkout__status">Venda nº {{ $sale->id }} aberta.</span> @endif
+        </div>
     </header>
     @if (session('status')) <p role="status">{{ session('status') }}</p> @endif
-    @if (! $cashSessionOpen) <p class="checkout__notice">Não há caixa aberto. Vendas finalizadas agora não entrarão em um fechamento. <a href="{{ route('cash-sessions.index') }}">Abrir caixa</a></p> @endif
     @if ($errors->any()) <div class="checkout__error" role="alert"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div> @endif
-    @if ($sale)
+    @if (! $cashSession)
+        <section class="checkout__panel checkout__start" aria-labelledby="open-cash-title">
+            <h2 id="open-cash-title">Abra o caixa para começar</h2>
+            <p>Não há caixa aberto. Informe o valor inicial em dinheiro para liberar as vendas.</p>
+            <form class="product-form" method="post" action="{{ route('cash-sessions.store') }}">
+                @csrf
+                <input type="hidden" name="return_to" value="sales">
+                <label class="product-form__field">Valor inicial em dinheiro
+                    <input name="amount" inputmode="decimal" required placeholder="0,00" value="{{ old('amount', '0,00') }}">
+                </label>
+                <button type="submit">Abrir caixa</button>
+            </form>
+        </section>
+    @elseif ($sale)
         <div class="checkout__layout">
             <section class="checkout__panel" aria-labelledby="products-title">
                 <div class="checkout__panel-heading"><div><p class="checkout__eyebrow">CATÁLOGO</p><h2 id="products-title">Produtos</h2></div><span class="checkout__panel-caption">Selecione as quantidades</span></div>
@@ -65,11 +80,9 @@
             </section>
         </div>
         @include('sales.payment-modal')
-    @else
-        <section class="checkout__panel checkout__start"><p class="checkout__eyebrow">PRONTO PARA COMEÇAR?</p><h2>Nenhuma venda aberta.</h2><p>Inicie uma venda para selecionar os produtos e registrar o pagamento.</p><form method="post" action="{{ route('sales.store') }}">@csrf<button type="submit">Iniciar venda →</button></form></section>
     @endif
 </main>
-@if ($sale)<script src="{{ asset('js/sale.js') }}" defer></script>@endif
+@if ($sale && $cashSession)<script src="{{ asset('js/sale.js') }}" defer></script>@endif
 @include('receivables.poll')
 </body>
 </html>

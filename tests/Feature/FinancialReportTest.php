@@ -18,6 +18,7 @@ class FinancialReportTest extends TestCase
         $product = Product::factory()->create(['price_cents' => 1000]);
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 4, 'unit_cost' => '4']);
         DB::table('payment_methods')->where('code', 'pix')->update(['fee_basis_points' => 250]);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 2]);
@@ -57,12 +58,14 @@ class FinancialReportTest extends TestCase
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 4, 'unit_cost' => '4']);
         foreach ([250, 500] as $fee) {
             DB::table('payment_methods')->where('code', 'credit')->update(['fee_basis_points' => $fee]);
+            $this->post(route('cash-sessions.store'), ['amount' => '0']);
             $this->post(route('sales.store'));
             $sale = Sale::where('status', 'open')->firstOrFail();
             $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1]);
             $this->post(route('sales.finalize', $sale), ['payment_method' => 'credit'])->assertSessionHasNoErrors();
         }
         $this->travel(1)->day();
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::where('status', 'open')->firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1]);

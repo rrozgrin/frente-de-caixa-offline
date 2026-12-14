@@ -18,6 +18,7 @@ class CashMovementReportTest extends TestCase
         $this->travelTo(now()->setTimezone('UTC')->setDate(2026, 6, 2)->setTime(2, 30));
         $product = Product::factory()->create(['price_cents' => 1000]);
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 4, 'unit_cost' => '4']);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::where('status', 'open')->firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1]);
@@ -30,7 +31,7 @@ class CashMovementReportTest extends TestCase
         $this->get(route('reports.cash-movements', ['start' => '2026-06-01', 'end' => '2026-06-01']))
             ->assertOk()->assertSee('Vendas em dinheiro: R$ 10,00')->assertSee('Entradas manuais: R$ 3,00')
             ->assertSee('Retiradas manuais: R$ 5,00')->assertSee('Diferença das movimentações do período: R$ 8,00')
-            ->assertSee('Sem caixa associado')->assertSee('Troco adicional')->assertSee('Retirada');
+            ->assertSee('Caixa nº '.$session->id)->assertSee('Troco adicional')->assertSee('Retirada');
         $this->get(route('reports.cash-movements', ['start' => '2026-06-02', 'end' => '2026-06-02']))
             ->assertOk()->assertSee('Nenhuma movimentação encontrada.')->assertDontSee('Troco adicional');
     }

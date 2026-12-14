@@ -14,6 +14,7 @@ class SaleItemTest extends TestCase
     public function test_item_is_persisted_recovered_and_limited_by_stock(): void
     {
         $product = Product::factory()->create(['name' => 'Carne', 'price_cents' => 850, 'stock_quantity' => 3]);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::firstOrFail();
         $url = route('sales.items.update', [$sale, $product]);
@@ -32,6 +33,7 @@ class SaleItemTest extends TestCase
     public function test_unavailable_products_and_closed_sales_are_rejected(): void
     {
         $product = Product::factory()->create(['name' => 'Produto indisponível exclusivo', 'stock_quantity' => 0]);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::firstOrFail();
         $url = route('sales.items.update', [$sale, $product]);
@@ -46,6 +48,7 @@ class SaleItemTest extends TestCase
     {
         $first = Product::factory()->create(['price_cents' => 850, 'stock_quantity' => 3]);
         $second = Product::factory()->create(['price_cents' => 500, 'stock_quantity' => 4]);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $first]), ['quantity' => 2])->assertOk();
@@ -66,6 +69,7 @@ class SaleItemTest extends TestCase
     {
         $product = Product::factory()->create(['price_cents' => 1000]);
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 1, 'unit_cost' => '4']);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1])->assertOk();

@@ -628,3 +628,5 @@ legend { padding: 0 0.4rem; font-weight: 700; }
 .cash-report__difference { margin: 0.8rem 0 0; padding: 1.1rem 1.2rem; border-radius: 0.7rem; background: #292720; color: #fff; }
 .cash-report__note { color: #706a5e; font-size: 0.85rem; line-height: 1.6; }
 .update-commands { overflow-x: auto; padding: 0.85rem 1rem; border-radius: 0.65rem; background: #f5f3ed; }
+
+.checkout__session-info { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }

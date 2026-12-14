@@ -51,18 +51,44 @@ class CashSessionTest extends TestCase
         $this->assertDatabaseHas('cash_sessions', ['id' => $session->id, 'counted_cash_cents' => 5800]);
     }
 
-    public function test_sales_without_open_cash_session_are_not_assigned_retroactively(): void
+    public function test_checkout_requires_cash_opening_and_returns_to_sales(): void
     {
+        $this->get(route('sales.index'))->assertOk()->assertSee('Abra o caixa para começar')
+            ->assertDontSee('Iniciar venda →')->assertDontSee('data-open-payment', false);
+        $this->from(route('sales.index'))->post(route('sales.store'))->assertSessionHasErrors('cash_session');
+        $this->assertDatabaseCount('sales', 0);
+        $this->from(route('sales.index'))->post(route('cash-sessions.store'), ['amount' => '-1', 'return_to' => 'sales'])
+            ->assertSessionHasErrors('amount');
+        $this->assertDatabaseCount('cash_sessions', 0);
+
+        $this->post(route('cash-sessions.store'), ['amount' => '50,00', 'return_to' => 'sales'])
+            ->assertRedirect(route('sales.index'));
+        $cash = DB::table('cash_sessions')->first();
+        $this->get(route('sales.index'))->assertOk()->assertSee('Caixa: '.$cash->id)->assertDontSee('Iniciar venda');
+        $this->assertDatabaseCount('sales', 1);
+        $this->get(route('sales.index'))->assertOk()->assertSee('Caixa: '.$cash->id)->assertSee('data-open-payment', false);
+    }
+
+    public function test_closed_cash_blocks_stale_sale_requests(): void
+    {
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
+        $cash = DB::table('cash_sessions')->first();
         $product = Product::factory()->create(['price_cents' => 1000]);
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 1, 'unit_cost' => '4']);
-        $this->get(route('sales.index'))->assertSee('Não há caixa aberto.');
         $this->post(route('sales.store'));
         $sale = Sale::firstOrFail();
-        $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1]);
-        $this->post(route('sales.finalize', $sale), ['payment_method' => 'pix']);
-        $this->post(route('cash-sessions.store'), ['amount' => '0']);
-        $this->assertDatabaseHas('sales', ['id' => $sale->id, 'cash_session_id' => null]);
-        $this->get(route('cash-sessions.index'))->assertSee('Nenhuma venda finalizada neste caixa.');
+        $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1])->assertOk();
+        $this->post(route('cash-sessions.close', $cash->id), ['amount' => '0'])->assertSessionHasNoErrors();
+
+        $this->get(route('sales.index'))->assertOk()->assertSee('Abra o caixa para começar')->assertDontSee('data-open-payment', false);
+        $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 0])
+            ->assertUnprocessable()->assertJsonValidationErrors('cash_session');
+        $this->post(route('sales.finalize', $sale), ['payment_method' => 'pix'])->assertSessionHasErrors('cash_session');
+        $this->post(route('sales.store'))->assertSessionHasErrors('cash_session');
+        $this->assertDatabaseCount('sale_payments', 0);
+        $this->assertDatabaseCount('sale_item_allocations', 0);
+        $this->assertDatabaseHas('sales', ['id' => $sale->id, 'status' => 'open', 'total_cents' => 1000]);
+        $this->assertDatabaseHas('products', ['id' => $product->id, 'stock_quantity' => 1]);
     }
 
     public function test_invalid_cash_amount_is_rejected(): void
@@ -110,6 +136,7 @@ class CashSessionTest extends TestCase
         ]);
         $migration->up();
         $this->assertDatabaseCount('sales', 2);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'))->assertRedirect();
         $this->post(route('sales.store'))->assertRedirect();
         $this->assertSame(1, DB::table('sales')->where('status', 'open')->count());

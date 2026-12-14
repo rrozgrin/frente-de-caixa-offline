@@ -20,6 +20,7 @@ class SaleService
             if (! $locked) {
                 throw ValidationException::withMessages(['sale' => 'Esta venda já foi encerrada.']);
             }
+            $sessionId = $this->requireOpenCashSession();
             $items = DB::table('sale_items')->where('sale_id', $sale->id)->orderBy('id')->get();
             if ($items->isEmpty()) {
                 throw ValidationException::withMessages(['sale' => 'Adicione produtos antes de finalizar.']);
@@ -82,7 +83,6 @@ class SaleService
                 ]);
                 app(ReceivableService::class)->createForPayment($paymentId, $method->id);
             }
-            $sessionId = DB::table('cash_sessions')->where('status', 'open')->value('id');
             DB::table('sales')->where('id', $sale->id)->update(['status' => 'finalized', 'total_cents' => $total, 'cash_session_id' => $sessionId, 'finalized_at' => now(), 'updated_at' => now()]);
 
             return ['change_cents' => $totalChange];
@@ -111,6 +111,7 @@ class SaleService
             if (! $locked) {
                 throw ValidationException::withMessages(['sale' => 'A venda não está aberta.']);
             }
+            $this->requireOpenCashSession();
 
             $product = Product::query()->findOrFail($product->id);
             if ($quantity > 0 && (! $product->active || $quantity > $product->stock_quantity)) {
@@ -136,10 +137,23 @@ class SaleService
 
     public function open(): Sale
     {
-        $now = now();
-        DB::insert("INSERT INTO sales (status, total_cents, created_at, updated_at) VALUES ('open', 0, ?, ?) ON CONFLICT (status) WHERE status = 'open' DO NOTHING", [$now, $now]);
+        return DB::transaction(function (): Sale {
+            $this->requireOpenCashSession();
+            $now = now();
+            DB::insert("INSERT INTO sales (status, total_cents, created_at, updated_at) VALUES ('open', 0, ?, ?) ON CONFLICT (status) WHERE status = 'open' DO NOTHING", [$now, $now]);
 
-        return Sale::query()->where('status', 'open')->firstOrFail();
+            return Sale::query()->where('status', 'open')->firstOrFail();
+        });
+    }
+
+    private function requireOpenCashSession(): int
+    {
+        $id = DB::table('cash_sessions')->where('status', 'open')->value('id');
+        if ($id === null) {
+            throw ValidationException::withMessages(['cash_session' => 'Abra o caixa antes de iniciar ou continuar uma venda.']);
+        }
+
+        return (int) $id;
     }
 
     public function cancel(Sale $sale): bool

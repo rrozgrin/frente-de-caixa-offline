@@ -20,6 +20,7 @@ class CancelFinalizedSaleTest extends TestCase
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 2, 'unit_cost' => '5']);
         $this->post(route('cash-sessions.store'), ['amount' => '50']);
         $cash = DB::table('cash_sessions')->first();
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::where('status', 'open')->firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 3]);
@@ -44,6 +45,7 @@ class CancelFinalizedSaleTest extends TestCase
         $this->travelTo(now()->setTimezone('UTC')->setDate(2026, 6, 5)->setTime(15, 0));
         $product = Product::factory()->create(['price_cents' => 1000]);
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 1, 'unit_cost' => '4']);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::where('status', 'open')->firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1]);
@@ -60,6 +62,7 @@ class CancelFinalizedSaleTest extends TestCase
     {
         $product = Product::factory()->create(['price_cents' => 1000]);
         $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 1, 'unit_cost' => '4']);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::where('status', 'open')->firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1]);
@@ -79,6 +82,7 @@ class CancelFinalizedSaleTest extends TestCase
     public function test_trigger_refuses_finalization_without_fifo_allocations(): void
     {
         $product = Product::factory()->create(['stock_quantity' => 1]);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
         $this->post(route('sales.store'));
         $sale = Sale::where('status', 'open')->firstOrFail();
         $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1]);

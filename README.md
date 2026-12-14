@@ -110,12 +110,14 @@ Abra `http://127.0.0.1:8000` no navegador. O middleware de acesso aceita o ender
 1. Cadastre os produtos e seus preços.
 2. Registre as entradas de estoque com quantidade e custo unitário.
 3. Abra o caixa e informe o fundo inicial em dinheiro.
-4. Inicie uma venda na frente de caixa e selecione os produtos.
+4. Acesse a frente de caixa e selecione os produtos da venda aberta automaticamente.
 5. Abra o painel lateral de pagamento, adicione as parcelas e finalize a venda.
 6. Registre despesas, perdas e movimentações conforme ocorrerem.
 7. Confira o dinheiro, feche o caixa e exporte o demonstrativo em PDF quando precisar.
 
 A venda aberta é recuperada ao retornar à frente de caixa. Os itens são salvos conforme as quantidades são alteradas. A opção **Limpar e recomeçar venda** remove os itens e zera o total da venda aberta.
+
+A frente de caixa exige um caixa aberto. Ao acessar a tela sem caixa ativo, informe o valor inicial no formulário de abertura. Após abrir, a tela exibe **Caixa: ID** e recupera a venda aberta ou inicia uma nova automaticamente. Após finalizar ou cancelar uma venda, o retorno à frente de caixa prepara a próxima venda. O servidor também exige caixa aberto ao alterar itens e finalizar o pagamento.
 
 Produtos disponíveis mostram o estoque na tela, e o servidor limita a quantidade vendida ao saldo existente. A finalização também verifica a disponibilidade e registra as alocações PEPS. Triggers do SQLite fazem a baixa e a devolução do saldo quando o status da venda muda.
 

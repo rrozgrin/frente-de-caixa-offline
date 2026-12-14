@@ -15,9 +15,13 @@ use Illuminate\View\View;
 
 class SaleController extends Controller
 {
-    public function index(): View
+    public function index(SaleService $sales): View
     {
-        $sale = Sale::query()->where('status', 'open')->first();
+        [$cashSession, $sale] = DB::transaction(function () use ($sales): array {
+            $cashSession = DB::table('cash_sessions')->where('status', 'open')->first();
+
+            return [$cashSession, $cashSession ? $sales->open() : null];
+        });
         $items = $sale ? DB::table('sale_items')->where('sale_id', $sale->id)->get()->keyBy('product_id') : collect();
         $products = Product::query()->where(function ($query) use ($items): void {
             $query->where(fn ($query) => $query->where('active', true)->where('stock_quantity', '>', 0))
@@ -25,9 +29,8 @@ class SaleController extends Controller
         })->orderBy('display_order')->orderBy('name')->get();
 
         $paymentMethods = DB::table('payment_methods')->orderBy('id')->get();
-        $cashSessionOpen = DB::table('cash_sessions')->where('status', 'open')->exists();
 
-        return view('sales.index', compact('sale', 'products', 'items', 'paymentMethods', 'cashSessionOpen'));
+        return view('sales.index', compact('sale', 'products', 'items', 'paymentMethods', 'cashSession'));
     }
 
     public function finalize(FinalizeSaleRequest $request, Sale $sale, SaleService $sales, StockService $stock): RedirectResponse
