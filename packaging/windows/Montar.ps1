@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory = $true)][string] $PhpZip,
     [Parameter(Mandatory = $true)][string] $InnoCompiler,
-    [Parameter(Mandatory = $true)][string] $OutputDirectory
+    [Parameter(Mandatory = $true)][string] $OutputDirectory,
+    [string] $ComposerPhar
 )
 $ErrorActionPreference = 'Stop'
 $project = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -22,6 +23,7 @@ try {
     if (-not (Test-Path -LiteralPath $iniTemplate)) { throw 'O ZIP do PHP não contém php.ini-production.' }
     $ini = [System.IO.File]::ReadAllText($iniTemplate)
     $ini = [regex]::Replace($ini, '(?m)^;?extension_dir\s*=.*$', 'extension_dir = "${LASALTENITA_PHP_EXT}"')
+    $ini = [regex]::Replace($ini, '(?m)^variables_order\s*=.*$', 'variables_order = "EGPCS"')
     foreach ($extension in @('curl', 'dom', 'fileinfo', 'gd', 'mbstring', 'openssl', 'pdo_sqlite', 'sqlite3', 'xml', 'zip')) {
         $dll = Join-Path $phpDir "ext\php_$extension.dll"
         if (Test-Path -LiteralPath $dll) { $ini += "`r`nextension=$extension" }
@@ -29,8 +31,11 @@ try {
     [System.IO.File]::WriteAllText((Join-Path $phpDir 'php.ini'), $ini)
     $env:LASALTENITA_PHP_EXT = Join-Path $phpDir 'ext'
     $requiredExtensions = @('curl', 'dom', 'fileinfo', 'gd', 'mbstring', 'openssl', 'pdo_sqlite', 'sqlite3', 'xml', 'zip')
-    $check = & $php -r 'foreach (explode(",", $argv[1]) as $name) { if (!extension_loaded($name)) { fwrite(STDERR, "Extensao ausente: $name\n"); exit(1); } }' ($requiredExtensions -join ',')
-    if ($LASTEXITCODE -ne 0) { throw 'O PHP não iniciou ou está sem extensões necessárias.' }
+    $loadedExtensions = & $php -m
+    if ($LASTEXITCODE -ne 0) { throw 'O PHP não iniciou.' }
+    foreach ($extension in $requiredExtensions) {
+        if ($loadedExtensions -notcontains $extension) { throw "A extensão PHP $extension está ausente." }
+    }
 
     $app = Join-Path $package 'app'
     [System.IO.Directory]::CreateDirectory($app) | Out-Null
@@ -51,12 +56,21 @@ try {
     }
     Push-Location $app
     try {
-        & composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-scripts
+        $composerJson = Get-Content -LiteralPath (Join-Path $app 'composer.json') -Raw | ConvertFrom-Json
+        $composerJson.config.'optimize-autoloader' = $false
+        [System.IO.File]::WriteAllText((Join-Path $app 'composer.json'), ($composerJson | ConvertTo-Json -Depth 100), (New-Object System.Text.UTF8Encoding($false)))
+        if ($ComposerPhar) {
+            $composerPath = (Get-Item -LiteralPath $ComposerPhar).FullName
+            & $php $composerPath install --no-dev --prefer-dist --no-interaction --no-scripts
+        } else {
+            & composer install --no-dev --prefer-dist --no-interaction --no-scripts
+        }
         if ($LASTEXITCODE -ne 0) { throw 'Falha ao instalar dependências de produção.' }
         & $php -r 'require $argv[1];' (Join-Path $app 'vendor\autoload.php')
         if ($LASTEXITCODE -ne 0) { throw 'O PHP incluído não atende aos requisitos das dependências.' }
     } finally { Pop-Location }
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Iniciar.ps1') -Destination $package
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'la-saltenita.ico') -Destination $package
     & $compilerPath ("/DPackageDir=$package") (Join-Path $PSScriptRoot 'instalador.iss')
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar o instalador.' }
 } catch {
