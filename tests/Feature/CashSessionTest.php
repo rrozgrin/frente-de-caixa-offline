@@ -12,6 +12,22 @@ class CashSessionTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_closed_cash_session_can_be_downloaded_as_pdf(): void
+    {
+        $this->post(route('cash-sessions.store'), ['amount' => '50']);
+        $session = DB::table('cash_sessions')->first();
+        $this->get(route('cash-sessions.pdf', $session->id))->assertNotFound();
+        $this->post(route('cash-sessions.close', $session->id), ['amount' => '48'])->assertRedirect();
+
+        $response = $this->get(route('cash-sessions.pdf', $session->id));
+
+        $response->assertOk()->assertHeader('Content-Type', 'application/pdf')
+            ->assertDownload('fechamento-caixa-'.$session->id.'.pdf');
+        $this->assertStringStartsWith('%PDF-', $response->getContent());
+        $this->assertDatabaseHas('cash_sessions', ['id' => $session->id, 'status' => 'closed', 'expected_cash_cents' => 5000, 'counted_cash_cents' => 4800]);
+        $this->get(route('cash-sessions.pdf', 999999))->assertNotFound();
+    }
+
     public function test_closing_cash_session_tracks_sales_and_cash_difference(): void
     {
         $product = Product::factory()->create(['price_cents' => 1000]);

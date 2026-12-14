@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CashAmountRequest;
 use App\Http\Requests\StoreCashMovementRequest;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -115,6 +117,19 @@ class CashSessionController extends Controller
         $activeSession = DB::table('cash_sessions')->where('status', 'open')->first();
 
         return view('cash-sessions.show', compact('session', 'activeSession', 'payments', 'movements'));
+    }
+
+    public function pdf(int $id): Response
+    {
+        $data = DB::transaction(function () use ($id): array {
+            $session = DB::table('cash_sessions')->where('id', $id)->where('status', 'closed')->first();
+            abort_unless($session, 404);
+
+            return ['session' => $session, 'payments' => $this->payments($id), 'movements' => $this->movements($id)];
+        });
+
+        return Pdf::loadView('cash-sessions.pdf', $data)
+            ->setPaper('a4')->download("fechamento-caixa-{$id}.pdf");
     }
 
     private function movements(int $id): Collection

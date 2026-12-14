@@ -52,6 +52,7 @@ Route::post('/cash-sessions/{id}/close', [CashSessionController::class, 'close']
 Route::post('/cash-sessions/{id}/movements', [CashSessionController::class, 'addMovement'])->whereNumber('id')->name('cash-sessions.movements.store');
 Route::post('/cash-sessions/{id}/movements/{movementId}/reverse', [CashSessionController::class, 'reverseMovement'])->whereNumber(['id', 'movementId'])->name('cash-sessions.movements.reverse');
 Route::get('/cash-sessions/{id}', [CashSessionController::class, 'show'])->whereNumber('id')->name('cash-sessions.show');
+Route::get('/cash-sessions/{id}/pdf', [CashSessionController::class, 'pdf'])->whereNumber('id')->name('cash-sessions.pdf');
 
 Route::resource('products', ProductController::class)->only(['index', 'create', 'store', 'edit', 'update']);
 Route::resource('expenses', ExpenseController::class)->only(['index', 'create', 'store', 'edit', 'update']);
