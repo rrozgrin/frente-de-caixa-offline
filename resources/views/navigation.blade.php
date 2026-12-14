@@ -16,6 +16,7 @@
                 <div class="site-nav__dropdown">
                     <a href="{{ route('payment-methods.index') }}">Taxas de pagamento</a>
                     <a href="{{ route('backups.index') }}">Backups</a>
+                    <a href="{{ route('updates.index') }}">Central de atualizações</a>
                 </div>
             </details>
         </nav>

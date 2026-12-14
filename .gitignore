@@ -22,6 +22,7 @@
 /storage/pail
 /storage/framework/database-access.lock
 /vendor
+/.release-version
 _ide_helper.php
 Homestead.json
 Homestead.yaml

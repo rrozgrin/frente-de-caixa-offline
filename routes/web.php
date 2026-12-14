@@ -14,6 +14,7 @@ use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SaleHistoryController;
 use App\Http\Controllers\StockEntryController;
 use App\Http\Controllers\StockLossController;
+use App\Services\OfflineUpdateService;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -68,3 +69,7 @@ Route::post('/products/{product}/stock-entries', [StockEntryController::class, '
 Route::get('/products/{product}/stock-losses/create', [StockLossController::class, 'create'])->name('stock-losses.create');
 Route::post('/products/{product}/stock-losses', [StockLossController::class, 'store'])->name('stock-losses.store');
 Route::post('/products/{product}/stock-losses/{loss}/correct', [StockLossController::class, 'correct'])->whereNumber('loss')->name('stock-losses.correct');
+
+Route::get('/updates', function (OfflineUpdateService $updates) {
+    return view('updates', ['version' => $updates->version(), 'trustedKeyInstalled' => is_file($updates->publicKeyPath())]);
+})->name('updates.index');
