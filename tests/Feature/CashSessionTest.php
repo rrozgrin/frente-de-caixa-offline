@@ -53,10 +53,17 @@ class CashSessionTest extends TestCase
             $this->post(route('sales.finalize', $sale), ['payment_method' => $method, 'received_amount' => '20'])->assertSessionHasNoErrors()->assertSessionHas('status', $method === 'cash' ? 'Venda finalizada. Troco: R$ 10,00.' : 'Venda finalizada.');
             $this->assertDatabaseHas('sales', ['id' => $sale->id, 'cash_session_id' => $session->id]);
         }
-        $this->get(route('cash-sessions.index'))->assertSee('Dinheiro esperado: R$ 60,00')->assertSee('PIX');
+        $this->get(route('cash-sessions.index'))->assertSee('Dinheiro esperado: R$ 60,00')->assertSee('PIX')
+            ->assertDontSee('>Taxas</th>', false)->assertDontSee('>Líquido</th>', false);
         $this->post(route('cash-sessions.close', $session->id), ['amount' => '58,00'])->assertRedirect(route('cash-sessions.show', $session->id));
         $this->assertDatabaseHas('cash_sessions', ['id' => $session->id, 'status' => 'closed', 'expected_cash_cents' => 6000, 'counted_cash_cents' => 5800]);
-        $this->get(route('cash-sessions.show', $session->id))->assertSee('Diferença (contado menos esperado): - R$ 2,00')->assertSee('PIX');
+        $this->get(route('cash-sessions.show', $session->id))->assertSee('Diferença (contado menos esperado): - R$ 2,00')->assertSee('PIX')
+            ->assertDontSee('>Taxas</th>', false)->assertDontSee('>Líquido</th>', false);
+        $this->view('cash-sessions.pdf', [
+            'session' => DB::table('cash_sessions')->where('id', $session->id)->first(),
+            'payments' => collect([(object) ['payment_method_name' => 'PIX', 'gross_cents' => 1000]]),
+            'movements' => collect(),
+        ])->assertSee('PIX')->assertSee('R$ 10,00')->assertDontSee('<th>Taxas</th>', false)->assertDontSee('<th>Líquido</th>', false);
         $this->post(route('cash-sessions.close', $session->id), ['amount' => '100'])->assertSessionHasErrors('cash_session');
         $this->assertDatabaseHas('cash_sessions', ['id' => $session->id, 'counted_cash_cents' => 5800]);
     }

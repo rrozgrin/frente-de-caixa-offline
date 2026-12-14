@@ -30,8 +30,8 @@
 <table class="summary"><tr><td>Valor inicial<strong>{{ $money($session->opening_cash_cents) }}</strong></td><td>Dinheiro esperado<strong>{{ $money($session->expected_cash_cents) }}</strong></td><td>Dinheiro contado<strong>{{ $money($session->counted_cash_cents) }}</strong></td></tr></table>
 <p class="difference">Diferença (contado menos esperado): {{ $money($session->counted_cash_cents - $session->expected_cash_cents) }}</p>
 <h2>Vendas por forma de pagamento</h2>
-<table class="data"><thead><tr><th>Forma</th><th>Valor registrado</th><th>Taxas</th><th>Líquido</th></tr></thead><tbody>
-@forelse ($payments as $payment)<tr><td>{{ $payment->payment_method_name }}</td><td>{{ $money($payment->gross_cents) }}</td><td>{{ $money($payment->fees_cents) }}</td><td>{{ $money($payment->gross_cents - $payment->fees_cents) }}</td></tr>@empty<tr><td colspan="4">Nenhuma venda finalizada neste caixa.</td></tr>@endforelse
+<table class="data"><thead><tr><th>Forma</th><th>Valor registrado</th></tr></thead><tbody>
+@forelse ($payments as $payment)<tr><td>{{ $payment->payment_method_name }}</td><td>{{ $money($payment->gross_cents) }}</td></tr>@empty<tr><td colspan="2">Nenhuma venda finalizada neste caixa.</td></tr>@endforelse
 </tbody></table>
 <h2>Movimentações em dinheiro</h2>
 <table class="data"><thead><tr><th>Nº / tipo</th><th>Data e hora</th><th>Descrição / situação</th><th>Valor</th></tr></thead><tbody>

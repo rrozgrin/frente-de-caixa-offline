@@ -54,10 +54,10 @@
 <h2>Caixa nº {{ $session->id }} aberto</h2>
 <p>Valor inicial em dinheiro: {{ $money($session->opening_cash_cents) }}</p>
 <h3>Vendas registradas neste caixa</h3>
-<div class="data-table-wrap"><table class="data-table"><thead><tr><th scope="col">Forma</th><th scope="col">Valor registrado</th><th scope="col">Taxas</th><th scope="col">Líquido</th></tr></thead><tbody>
+<div class="data-table-wrap"><table class="data-table"><thead><tr><th scope="col">Forma</th><th scope="col">Valor registrado</th></tr></thead><tbody>
 @forelse ($payments as $payment)
-<tr><td>{{ $payment->payment_method_name }}</td><td class="data-table__number">{{ $money($payment->gross_cents) }}</td><td class="data-table__number">{{ $money($payment->fees_cents) }}</td><td class="data-table__number">{{ $money($payment->gross_cents - $payment->fees_cents) }}</td></tr>
-@empty <tr><td colspan="4" class="data-table__empty">Nenhuma venda finalizada neste caixa.</td></tr> @endforelse
+<tr><td>{{ $payment->payment_method_name }}</td><td class="data-table__number">{{ $money($payment->gross_cents) }}</td></tr>
+@empty <tr><td colspan="2" class="data-table__empty">Nenhuma venda finalizada neste caixa.</td></tr> @endforelse
 </tbody></table></div>
 <div class="summary-card"><strong>Dinheiro esperado: {{ $money($expected) }}</strong></div>
 <p>O valor esperado considera o fundo inicial, as vendas em dinheiro e as movimentações registradas. Despesas não são incluídas automaticamente.</p>

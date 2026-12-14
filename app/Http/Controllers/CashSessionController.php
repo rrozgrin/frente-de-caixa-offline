@@ -156,7 +156,7 @@ class CashSessionController extends Controller
             ->join('payment_methods', 'payment_methods.id', '=', 'sale_payments.payment_method_id')
             ->where('sales.cash_session_id', $id)->where('sales.status', 'finalized')
             ->select('payment_methods.code', 'sale_payments.payment_method_name')
-            ->selectRaw('SUM(sale_payments.amount_cents) AS gross_cents, SUM(sale_payments.fee_cents) AS fees_cents')
+            ->selectRaw('SUM(sale_payments.amount_cents) AS gross_cents')
             ->groupBy('payment_methods.code', 'sale_payments.payment_method_name')->orderBy('sale_payments.payment_method_name')->get();
     }
 }

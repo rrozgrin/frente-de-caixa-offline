@@ -28,8 +28,8 @@
     </section>
     <section class="panel" aria-labelledby="cash-payments-title">
         <div class="panel__heading"><div><p class="page__eyebrow">VENDAS</p><h2 id="cash-payments-title">Vendas por forma de pagamento</h2></div></div>
-        <div class="data-table-wrap"><table class="data-table"><thead><tr><th scope="col">Forma</th><th scope="col">Valor registrado</th><th scope="col">Taxas</th><th scope="col">Líquido</th></tr></thead><tbody>
-        @forelse ($payments as $payment)<tr><td><strong>{{ $payment->payment_method_name }}</strong></td><td class="data-table__number">{{ $money($payment->gross_cents) }}</td><td class="data-table__number">{{ $money($payment->fees_cents) }}</td><td class="data-table__number">{{ $money($payment->gross_cents - $payment->fees_cents) }}</td></tr>@empty <tr><td colspan="4" class="data-table__empty">Nenhuma venda finalizada neste caixa.</td></tr> @endforelse
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th scope="col">Forma</th><th scope="col">Valor registrado</th></tr></thead><tbody>
+        @forelse ($payments as $payment)<tr><td><strong>{{ $payment->payment_method_name }}</strong></td><td class="data-table__number">{{ $money($payment->gross_cents) }}</td></tr>@empty <tr><td colspan="2" class="data-table__empty">Nenhuma venda finalizada neste caixa.</td></tr> @endforelse
         </tbody></table></div>
         <p class="page__note">Valores de PIX e cartões são registros do PDV e não confirmam o recebimento pela instituição financeira.</p>
     </section>

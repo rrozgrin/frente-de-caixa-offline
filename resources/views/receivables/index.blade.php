@@ -2,10 +2,18 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Contas a receber</title><link rel="stylesheet" href="{{ asset('css/app.css') }}"></head>
 <body>
 @include('navigation')
-<main class="products">
-<h1>Contas a receber</h1>
+<main class="page">
+<header class="page__header"><div><p class="page__eyebrow">FINANCEIRO</p><h1>Contas a receber</h1></div></header>
+@php
+    $tab = request('tab') === 'prazos' ? 'prazos' : 'recebimentos';
+@endphp
+<nav class="tabs" aria-label="Seções de contas a receber">
+<a class="tabs__link {{ $tab === 'recebimentos' ? 'tabs__link--active' : '' }}" href="{{ route('receivables.index') }}" @if ($tab === 'recebimentos') aria-current="page" @endif>Recebimentos</a>
+<a class="tabs__link {{ $tab === 'prazos' ? 'tabs__link--active' : '' }}" href="{{ route('receivables.index', ['tab' => 'prazos']) }}" @if ($tab === 'prazos') aria-current="page" @endif>Prazos</a>
+</nav>
 @if (session('status')) <p role="status">{{ session('status') }}</p> @endif
 @if ($errors->any()) <div role="alert"><p>Confira os dados informados.</p><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div> @endif
+<section class="panel" aria-label="Prazos para novas vendas" @if ($tab !== 'prazos') hidden @endif>
 <p>A baixa automática registra o recebimento previsto no vencimento. O sistema não consulta o banco ou a operadora. A atualização ocorre enquanto o sistema está aberto ou quando for acessado novamente. Atualize a página para ver as alterações.</p>
 <p>Dias úteis consideram segunda a sexta-feira, sem descontar feriados.</p>
 <h2>Prazos para novas vendas</h2>
@@ -17,6 +25,8 @@
 </fieldset>
 @endforeach
 <p><button type="submit">Salvar prazos</button></p></form>
+</section>
+<section class="panel" aria-label="Lista de recebimentos" @if ($tab !== 'recebimentos') hidden @endif>
 @php($money = fn ($cents) => 'R$ '.number_format(intdiv($cents, 100), 0, ',', '.').','.str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT))
 <h2>Recebimentos</h2>
 <p><strong>Valor líquido pendente: {{ $money($pending) }}</strong></p>
@@ -42,6 +52,6 @@
 </tbody></table></div>
 <nav aria-label="Páginas de recebimentos">@if ($receivables->previousPageUrl()) <a href="{{ $receivables->previousPageUrl() }}">Anterior</a> @endif @if ($receivables->nextPageUrl()) <a href="{{ $receivables->nextPageUrl() }}">Próxima</a> @endif</nav>
 <p>Para vendas anteriores à criação deste controle, os vencimentos foram calculados com os prazos padrão. As baixas automáticas são previsões e não confirmam o recebimento real.</p>
-<p><a href="{{ url('/') }}">Voltar ao início</a></p>
+</section>
 </main>@include('receivables.poll')
 </body></html>

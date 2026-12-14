@@ -10,6 +10,22 @@ class ProductTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_product_modal_keeps_values_and_reopens_after_validation_error(): void
+    {
+        $product = Product::factory()->create(['name' => 'Carne', 'price_cents' => 1000]);
+        $data = ['editing_product_id' => $product->id, 'name' => 'Carne alterada', 'price' => '-1', 'active' => '1', 'display_order' => '0'];
+        $this->from(route('products.index'))->put(route('products.update', $product), $data)
+            ->assertRedirect(route('products.index'))->assertSessionHasErrors('price');
+        $this->get(route('products.index'))->assertOk()
+            ->assertSee('data-product-dialog="'.$product->id.'" data-reopen="1"', false)
+            ->assertSee('Carne alterada');
+        $this->assertDatabaseHas('products', ['id' => $product->id, 'name' => 'Carne', 'price_cents' => 1000]);
+
+        $data['price'] = '12,50';
+        $this->put(route('products.update', $product), $data)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('products', ['id' => $product->id, 'name' => 'Carne alterada', 'price_cents' => 1250]);
+    }
+
     public function test_listing_uses_next_fifo_cost_and_shows_unit_gross_profit(): void
     {
         $product = Product::factory()->create(['price_cents' => 1000]);

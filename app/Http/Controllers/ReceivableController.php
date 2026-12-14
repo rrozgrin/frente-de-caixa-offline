@@ -34,7 +34,7 @@ class ReceivableController extends Controller
             }
         });
 
-        return redirect()->route('receivables.index')->with('status', 'Prazos atualizados para novas vendas.');
+        return redirect()->route('receivables.index', ['tab' => 'prazos'])->with('status', 'Prazos atualizados para novas vendas.');
     }
 
     public function settle(SettleReceivableRequest $request, int $id): RedirectResponse
