@@ -8,17 +8,17 @@
 </head>
 <body>
 @include('navigation')
-<main class="report">
-    <header class="report__header">
+<main class="page">
+    <header class="page__header">
         <div><h1>Central de atualizações</h1><p>Instale novas versões a partir de um pacote ZIP assinado, mesmo sem internet.</p></div>
     </header>
 
-    <section class="report__section" aria-labelledby="update-status">
+    <section class="panel" aria-labelledby="update-status">
         <h2 id="update-status">Instalação atual</h2>
         <p>Versão instalada <strong>{{ $version }}</strong></p>
         <p>{{ $trustedKeyInstalled ? 'Chave pública cadastrada.' : 'Cadastre a chave pública de quem prepara as versões em storage/app/private/update-public.pem.' }}</p>
     </section>
-    <section class="report__section" aria-labelledby="update-publisher">
+    <section class="panel" aria-labelledby="update-publisher">
         <h2 id="update-publisher">Preparar um pacote para distribuição</h2>
         <p>Na máquina que publica as versões, gere um par de chaves uma única vez e guarde a chave privada fora da pasta do sistema. Distribua a chave pública por um meio confiável antes da primeira atualização.</p>
         <pre class="update-commands"><code>openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out update-private.pem
@@ -28,7 +28,7 @@ openssl pkey -in update-private.pem -pubout -out update-public.pem</code></pre>
         <p>Os comandos de atualização requerem as extensões PHP ZIP e OpenSSL.</p>
     </section>
 
-    <section class="report__section" aria-labelledby="update-instructions">
+    <section class="panel" aria-labelledby="update-instructions">
         <h2 id="update-instructions">Instalar uma versão</h2>
         <ol>
             <li>Copie o ZIP assinado para este computador e, na pasta atual do sistema, execute <code>php artisan update:verify pacote.zip</code>.</li>
