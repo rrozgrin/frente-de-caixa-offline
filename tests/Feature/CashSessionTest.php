@@ -12,6 +12,16 @@ class CashSessionTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_cash_tabs_open_history_first_and_allow_navigation(): void
+    {
+        $this->get(route('cash-sessions.index'))->assertOk()
+            ->assertSee('aria-label="Histórico de caixas" >', false)
+            ->assertSee('aria-label="Abertura de caixa"  hidden', false);
+        $this->get(route('cash-sessions.index', ['tab' => 'abertura']))->assertOk()
+            ->assertSee('aria-label="Histórico de caixas"  hidden', false)
+            ->assertSee('aria-label="Abertura de caixa" >', false);
+    }
+
     public function test_closed_cash_session_can_be_downloaded_as_pdf(): void
     {
         $this->post(route('cash-sessions.store'), ['amount' => '50']);

@@ -57,7 +57,7 @@ class CashSessionController extends Controller
             ]);
         });
 
-        return redirect()->route('cash-sessions.index')->with('status', 'Correção registrada no caixa aberto.');
+        return redirect()->route('cash-sessions.index', ['tab' => 'movimentacoes'])->with('status', 'Correção registrada no caixa aberto.');
     }
 
     public function addMovement(StoreCashMovementRequest $request, int $id): RedirectResponse
@@ -79,7 +79,7 @@ class CashSessionController extends Controller
             DB::affectingStatement('INSERT INTO cash_movements (cash_session_id, operation_key, type, amount_cents, description, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (operation_key) DO NOTHING', [$id, $data['operation_key'], $data['type'], $request->amountCents(), $data['description'], now(), now()]);
         });
 
-        return redirect()->route('cash-sessions.index')->with('status', 'Movimentação registrada.');
+        return redirect()->route('cash-sessions.index', ['tab' => 'movimentacoes'])->with('status', 'Movimentação registrada.');
     }
 
     public function store(CashAmountRequest $request): RedirectResponse
