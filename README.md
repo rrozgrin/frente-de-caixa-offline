@@ -196,7 +196,23 @@ php artisan serve --host=127.0.0.1 --port=8000
 
 Atualize também o caminho de eventuais atalhos de inicialização. Guarde a instalação anterior até concluir a conferência. Depois de registrar vendas na nova versão, a pasta antiga continua contendo os dados da data da troca. O preparo cria um novo diretório de armazenamento, portanto backups antigos e outros arquivos privados precisam ser guardados separadamente.
 
-A atualização exige SQLite local em arquivo e um PHP compatível com a nova versão. A distribuição do runtime PHP e o empacotamento para Windows são etapas específicas da instalação no computador de destino.
+A atualização exige SQLite local em arquivo e um PHP compatível com a nova versão. O pacote Windows usa um runtime PHP próprio, conforme a seção de instalação para Windows.
+
+## Instalador para Windows
+
+Os arquivos em `packaging/windows` preparam um instalador por usuário, sem exigir acesso de administrador. Para montar o instalador em um computador Windows, são necessários Composer com suas dependências, Inno Setup 6 e um ZIP oficial do PHP para Windows compatível com o projeto. O runtime PHP incluído precisa das extensões conferidas pelo script de montagem. A máquina de montagem precisa acessar as dependências do Composer ou ter um cache previamente preparado.
+
+Em uma cópia do projeto no Windows, execute no PowerShell, ajustando os caminhos de acordo com o ambiente:
+
+```powershell
+.\packaging\windows\Montar.ps1 -PhpZip C:\instalacao\php.zip -InnoCompiler "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" -OutputDirectory C:\instalacao\saida
+```
+
+O diretório de saída deve existir ou poder ser criado e ainda não conter uma pasta chamada `distribuicao`. O script reúne os arquivos necessários, instala as dependências de produção na cópia de distribuição e compila `Instalar-La-Saltenita.exe` no diretório de saída.
+
+Após a instalação, abra o atalho **La Salteñita**. Na primeira execução, a aplicação cria a chave e o banco. Mantenha a janela de inicialização aberta enquanto utiliza o PDV. O banco, logs e backups ficam em `%LOCALAPPDATA%\LaSaltenitaDados` e a aplicação em `%LOCALAPPDATA%\LaSaltenita`. A porta local 8000 deve estar livre.
+
+A central de atualização existente ainda precisa de integração e validação específicas com esta instalação Windows. Preserve os dados ao remover o aplicativo e faça cópias de segurança em outro dispositivo. Se a primeira inicialização for interrompida, o inicializador interrompe novas tentativas ao encontrar dados incompletos para permitir a conferência dos arquivos.
 
 ## Testes e desenvolvimento
 
