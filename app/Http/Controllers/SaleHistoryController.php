@@ -32,7 +32,7 @@ class SaleHistoryController extends Controller
         if (! empty($filters['number'])) {
             $query->whereKey($filters['number']);
         }
-        $dateColumn = "CASE WHEN status = 'canceled' THEN COALESCE(canceled_at, created_at) ELSE COALESCE(finalized_at, created_at) END";
+        $dateColumn = "CASE WHEN status = 'canceled' THEN COALESCE(canceled_at, created_at) ELSE COALESCE(sold_at, finalized_at, created_at) END";
         if (! empty($filters['start'])) {
             $start = CarbonImmutable::createFromFormat('!Y-m-d', $filters['start'], $timezone)->utc();
             $query->whereRaw("$dateColumn >= ?", [$start->format('Y-m-d H:i:s')]);

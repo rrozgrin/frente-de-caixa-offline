@@ -16,6 +16,20 @@
         <div class="checkout__session-info">
             @if ($cashSession) <span class="checkout__status">Caixa: {{ $cashSession->id }}</span> @endif
             @if ($sale && $cashSession) <span class="checkout__status">Venda nº {{ $sale->id }} aberta.</span> @endif
+            @if ($sale && $cashSession)
+                @php($saleDate = old('sale_date', now(config('app.report_timezone'))->toDateString()))
+                @php($saleDate = is_string($saleDate) ? $saleDate : '')
+                @php($displaySaleDate = preg_match('/^\d{4}-\d{2}-\d{2}$/', $saleDate) ? implode('/', array_reverse(explode('-', $saleDate))) : 'Selecionar data')
+                <div class="checkout-date" data-sale-date>
+                    <button class="checkout-date__display" type="button" data-sale-date-display aria-label="Alterar data da venda">
+                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg>
+                        <span>Data: <span data-sale-date-text>{{ $displaySaleDate }}</span></span>
+                    </button>
+                    <label class="checkout-date__editor" data-sale-date-editor hidden>Data da venda
+                        <input type="date" name="sale_date" form="finalize-sale" value="{{ $saleDate }}" max="{{ now(config('app.report_timezone'))->toDateString() }}" required data-sale-date-input>
+                    </label>
+                </div>
+            @endif
         </div>
     </header>
     @if (session('status')) <p role="status">{{ session('status') }}</p> @endif

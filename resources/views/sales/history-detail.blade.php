@@ -14,6 +14,7 @@
 <main class="sale-detail">
     <header class="sale-detail__header">
         <div><a class="sale-detail__back" href="{{ route('sale-history.index') }}">← Voltar ao histórico</a><p class="sale-detail__eyebrow">HISTÓRICO / DETALHES</p><h1>Venda nº {{ $sale->id }}</h1><p class="sale-detail__date">{{ $sale->status === 'finalized' ? 'Finalizada' : 'Cancelada' }} em {{ \Carbon\CarbonImmutable::parse($sale->status === 'canceled' ? $sale->canceled_at : $sale->finalized_at, 'UTC')->setTimezone($timezone)->format('d/m/Y H:i') }} ({{ $timezone }})</p></div>
+        @if ($sale->sold_at)<p class="sale-detail__date">Data da venda: {{ \Carbon\CarbonImmutable::parse($sale->sold_at, 'UTC')->setTimezone($timezone)->format('d/m/Y') }}</p>@endif
         <span class="data-table__status {{ $sale->status === 'finalized' ? 'data-table__status--active' : 'data-table__status--canceled' }}">{{ $sale->status === 'finalized' ? 'Finalizada' : 'Cancelada' }}</span>
     </header>
     @if (session('status')) <p role="status">{{ session('status') }}</p> @endif

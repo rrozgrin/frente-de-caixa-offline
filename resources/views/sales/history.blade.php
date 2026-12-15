@@ -41,7 +41,7 @@
                 <tr>
                     <td><a class="data-table__name" href="{{ route('sale-history.show', $sale) }}">Venda nº {{ $sale->id }}</a></td>
                     <td><span class="data-table__status {{ $sale->status === 'finalized' ? 'data-table__status--active' : 'data-table__status--canceled' }}">{{ $sale->status === 'finalized' ? 'Finalizada' : 'Cancelada' }}</span></td>
-                    <td>{{ \Carbon\CarbonImmutable::parse($sale->status === 'canceled' ? $sale->canceled_at : $sale->finalized_at, 'UTC')->setTimezone($timezone)->format('d/m/Y H:i') }}</td>
+                    <td>{{ \Carbon\CarbonImmutable::parse($sale->status === 'canceled' ? $sale->canceled_at : ($sale->sold_at ?? $sale->finalized_at), 'UTC')->setTimezone($timezone)->format($sale->status !== 'canceled' && $sale->sold_at ? 'd/m/Y' : 'd/m/Y H:i') }}</td>
                     <td class="data-table__number">R$ {{ number_format(intdiv($sale->total_cents, 100), 0, ',', '.') }},{{ str_pad((string) ($sale->total_cents % 100), 2, '0', STR_PAD_LEFT) }}</td>
                     <td class="data-table__number">{{ $hasCost ? $money($cost->cost_cents) : '—' }}</td>
                     <td class="data-table__number">{{ $profit === null ? '—' : $money($profit) }}</td>

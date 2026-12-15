@@ -21,7 +21,7 @@ class FinancialReportController extends Controller
         $until = CarbonImmutable::createFromFormat('!Y-m-d', $end, $timezone)->addDay()->utc()->format('Y-m-d H:i:s');
 
         $totals = DB::transaction(function () use ($from, $until, $start, $end): array {
-            $sales = DB::table('sales')->where('status', 'finalized')->where('finalized_at', '>=', $from)->where('finalized_at', '<', $until);
+            $sales = DB::table('sales')->where('status', 'finalized')->whereRaw('COALESCE(sold_at, finalized_at) >= ?', [$from])->whereRaw('COALESCE(sold_at, finalized_at) < ?', [$until]);
             $revenue = (int) (clone $sales)->sum('total_cents');
             $saleIds = (clone $sales)->select('id');
             $cost = (int) DB::table('sale_item_allocations')->join('sale_items', 'sale_items.id', '=', 'sale_item_allocations.sale_item_id')

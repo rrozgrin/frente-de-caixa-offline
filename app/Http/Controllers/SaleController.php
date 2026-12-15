@@ -44,7 +44,7 @@ class SaleController extends Controller
                 'received_cents' => $payment['payment_method'] === 'cash' ? $this->moneyToCents($payment['received_amount'] ?? null) : null,
             ];
         }
-        $result = $sales->finalize($sale, $payments, $stock);
+        $result = $sales->finalize($sale, $payments, $stock, $data['sale_date'] ?? null);
         $message = 'Venda finalizada.';
         if ($result['change_cents'] !== null) {
             $change = $result['change_cents'];

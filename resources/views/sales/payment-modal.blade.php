@@ -23,7 +23,7 @@
             <p class="payment-drawer__error" role="alert" data-payment-error hidden></p>
             <button class="payment-drawer__add" type="button" data-add-payment>Adicionar à lista</button>
         </div>
-        <form method="post" action="{{ route('sales.finalize', $sale) }}" data-finalize-form>
+        <form id="finalize-sale" method="post" action="{{ route('sales.finalize', $sale) }}" data-finalize-form>
             @csrf
             <h3>Pagamentos adicionados</h3>
             <div class="payment-drawer__table-wrap"><table class="payment-drawer__table">

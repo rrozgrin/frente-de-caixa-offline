@@ -26,6 +26,23 @@
     const paymentSummary = document.querySelector('[data-payment-summary]');
     const paymentSum = document.querySelector('[data-payment-sum]');
     const paymentSaleTotal = document.querySelector('[data-payment-sale-total]');
+    const saleDateDisplay = document.querySelector('[data-sale-date-display]');
+    const saleDateEditor = document.querySelector('[data-sale-date-editor]');
+    const saleDateInput = document.querySelector('[data-sale-date-input]');
+    const saleDateText = document.querySelector('[data-sale-date-text]');
+    saleDateDisplay.addEventListener('click', () => {
+        saleDateDisplay.hidden = true;
+        saleDateEditor.hidden = false;
+        saleDateInput.focus();
+        try { saleDateInput.showPicker?.(); } catch (_) { /* The date field remains usable. */ }
+    });
+    saleDateInput.addEventListener('change', () => {
+        if (!saleDateInput.value || !saleDateInput.validity.valid) return;
+        const [year, month, day] = saleDateInput.value.split('-');
+        saleDateText.textContent = `${day}/${month}/${year}`;
+        saleDateEditor.hidden = true;
+        saleDateDisplay.hidden = false;
+    });
     const csrf = document.querySelector('meta[name="csrf-token"]').content;
     const formatMoney = (cents) => `R$ ${(cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     const inputMoney = (cents) => `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, '0')}`;

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Product;
 use App\Models\Sale;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -77,5 +78,53 @@ class FinalizeSaleTest extends TestCase
         $this->post(route('sales.finalize', $sale), ['payment_method' => 'credit'])->assertSessionHasNoErrors();
         DB::table('payment_methods')->where('code', 'credit')->update(['fee_basis_points' => 300]);
         $this->assertDatabaseHas('sale_payments', ['sale_id' => $sale->id, 'fee_basis_points' => 250, 'fee_cents' => 25, 'received_amount_cents' => null, 'change_amount_cents' => null]);
+    }
+
+    public function test_backdated_sale_uses_selected_date_for_reports_and_receivables_but_current_cash_session(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-15 15:00:00', 'UTC'));
+        $product = Product::factory()->create(['name' => 'Empanada retroativa', 'price_cents' => 1000]);
+        $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 1, 'unit_cost' => '4']);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
+        $cashId = DB::table('cash_sessions')->where('status', 'open')->value('id');
+        $this->post(route('sales.store'));
+        $sale = Sale::firstOrFail();
+        $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1])->assertOk();
+
+        $this->post(route('sales.finalize', $sale), ['payment_method' => 'credit', 'sale_date' => '2026-11-01'])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('sales', ['id' => $sale->id, 'cash_session_id' => $cashId, 'sold_at' => '2026-11-01 03:00:00', 'finalized_at' => '2026-12-15 15:00:00']);
+        $this->assertDatabaseHas('receivables', ['due_on' => '2026-12-01', 'received_on' => '2026-12-01']);
+        $this->get(route('reports.financial', ['start' => '2026-11-01', 'end' => '2026-11-01']))->assertOk()->assertSee('R$ 10,00');
+        $this->get(route('reports.product-sales', ['start' => '2026-11-01', 'end' => '2026-11-01']))->assertOk()->assertSee('Empanada retroativa');
+        $this->get(route('sale-history.index', ['start' => '2026-11-01', 'end' => '2026-11-01']))->assertOk()->assertSee('01/11/2026');
+    }
+
+    public function test_future_or_invalid_sale_dates_are_rejected(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-15 15:00:00', 'UTC'));
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
+        $this->post(route('sales.store'));
+        $sale = Sale::firstOrFail();
+        foreach (['2026-12-16', '2026-02-30', 'invalid'] as $date) {
+            $this->post(route('sales.finalize', $sale), ['payment_method' => 'pix', 'sale_date' => $date])->assertSessionHasErrors('sale_date');
+        }
+        $this->assertDatabaseHas('sales', ['id' => $sale->id, 'status' => 'open']);
+    }
+
+    public function test_backdated_cash_sale_appears_in_cash_reports_on_sale_date(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-15 15:00:00', 'UTC'));
+        $product = Product::factory()->create(['price_cents' => 1000]);
+        $this->post(route('stock-entries.store', $product), ['origin' => 'purchase', 'quantity' => 1, 'unit_cost' => '4']);
+        $this->post(route('cash-sessions.store'), ['amount' => '0']);
+        $this->post(route('sales.store'));
+        $sale = Sale::firstOrFail();
+        $this->putJson(route('sales.items.update', [$sale, $product]), ['quantity' => 1])->assertOk();
+        $this->post(route('sales.finalize', $sale), ['payment_method' => 'cash', 'received_amount' => '10', 'sale_date' => '2026-11-01'])->assertSessionHasNoErrors();
+
+        $period = ['start' => '2026-11-01', 'end' => '2026-11-01'];
+        $this->get(route('reports.cash-flow', $period))->assertOk()->assertSee('R$ 10,00');
+        $this->get(route('reports.cash-movements', $period))->assertOk()->assertSee('R$ 10,00');
     }
 }

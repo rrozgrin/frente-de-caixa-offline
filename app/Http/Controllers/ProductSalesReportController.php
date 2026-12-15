@@ -24,7 +24,7 @@ class ProductSalesReportController extends Controller
             ->groupBy('sale_item_id');
         $products = DB::table('sale_items')->join('sales', 'sales.id', '=', 'sale_items.sale_id')
             ->leftJoinSub($costs, 'costs', 'costs.sale_item_id', '=', 'sale_items.id')
-            ->where('sales.status', 'finalized')->where('sales.finalized_at', '>=', $from)->where('sales.finalized_at', '<', $until)
+            ->where('sales.status', 'finalized')->whereRaw('COALESCE(sales.sold_at, sales.finalized_at) >= ?', [$from])->whereRaw('COALESCE(sales.sold_at, sales.finalized_at) < ?', [$until])
             ->select('sale_items.product_id', 'sale_items.product_name')
             ->selectRaw('SUM(sale_items.quantity) AS units, SUM(sale_items.quantity * sale_items.unit_price_cents) AS revenue_cents, SUM(CASE WHEN COALESCE(costs.allocated_units, 0) <> sale_items.quantity THEN 1 ELSE 0 END) AS incomplete_items, SUM(COALESCE(costs.cost_cents, 0)) AS cost_cents')
             ->groupBy('sale_items.product_id', 'sale_items.product_name')->orderByDesc('units')->orderBy('sale_items.product_name')

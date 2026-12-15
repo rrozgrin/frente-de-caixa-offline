@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Product;
 use App\Models\Sale;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -13,14 +14,18 @@ class SaleService
      * @param  list<array{payment_method: string, amount_cents: ?int, received_cents: ?int}>  $payments
      * @return array{change_cents: ?int}
      */
-    public function finalize(Sale $sale, array $payments, StockService $stock): array
+    public function finalize(Sale $sale, array $payments, StockService $stock, ?string $saleDate = null): array
     {
-        return DB::transaction(function () use ($sale, $payments, $stock): array {
+        return DB::transaction(function () use ($sale, $payments, $stock, $saleDate): array {
             $locked = DB::table('sales')->where('id', $sale->id)->where('status', 'open')->update(['updated_at' => now()]);
             if (! $locked) {
                 throw ValidationException::withMessages(['sale' => 'Esta venda já foi encerrada.']);
             }
             $sessionId = $this->requireOpenCashSession();
+            $today = CarbonImmutable::now(config('app.report_timezone'));
+            $soldAt = $saleDate && $saleDate !== $today->toDateString()
+                ? CarbonImmutable::createFromFormat('!Y-m-d', $saleDate, config('app.report_timezone'))
+                : null;
             $items = DB::table('sale_items')->where('sale_id', $sale->id)->orderBy('id')->get();
             if ($items->isEmpty()) {
                 throw ValidationException::withMessages(['sale' => 'Adicione produtos antes de finalizar.']);
@@ -81,9 +86,9 @@ class SaleService
                     'change_amount_cents' => $payment['change'], 'fee_basis_points' => $method->fee_basis_points, 'fee_cents' => $fee,
                     'created_at' => now(), 'updated_at' => now(),
                 ]);
-                app(ReceivableService::class)->createForPayment($paymentId, $method->id);
+                app(ReceivableService::class)->createForPayment($paymentId, $method->id, $soldAt);
             }
-            DB::table('sales')->where('id', $sale->id)->update(['status' => 'finalized', 'total_cents' => $total, 'cash_session_id' => $sessionId, 'finalized_at' => now(), 'updated_at' => now()]);
+            DB::table('sales')->where('id', $sale->id)->update(['status' => 'finalized', 'total_cents' => $total, 'cash_session_id' => $sessionId, 'sold_at' => $soldAt?->utc(), 'finalized_at' => now(), 'updated_at' => now()]);
 
             return ['change_cents' => $totalChange];
         });

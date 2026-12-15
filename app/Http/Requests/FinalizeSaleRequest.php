@@ -33,6 +33,7 @@ class FinalizeSaleRequest extends FormRequest
             'payments.*.payment_method' => ['required', Rule::in(['cash', 'pix', 'debit', 'credit'])],
             'payments.*.amount' => $money,
             'payments.*.received_amount' => $money,
+            'sale_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:'.now(config('app.report_timezone'))->toDateString()],
         ];
     }
 }

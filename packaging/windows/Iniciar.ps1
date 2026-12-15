@@ -11,12 +11,65 @@ $envFile = Join-Path $appDir '.env'
 $lock = New-Object System.Threading.Mutex($false, 'Local\LaSaltenitaPDV')
 $acquired = $false
 
+function Invoke-Artisan {
+    param([string[]] $Arguments)
+
+    $process = Start-Process -FilePath $php -ArgumentList (@('artisan') + $Arguments) -WorkingDirectory $appDir -PassThru -WindowStyle Hidden
+    while (-not $process.HasExited) {
+        [System.Windows.Forms.Application]::DoEvents()
+        Start-Sleep -Milliseconds 100
+        $process.Refresh()
+    }
+    if ($process.ExitCode -ne 0) { throw 'Não foi possível preparar o sistema. Consulte o log ou tente novamente.' }
+}
+
 try {
     $acquired = $lock.WaitOne(0)
     if (-not $acquired) {
-        Start-Process 'http://127.0.0.1:8000'
+        try {
+            $existingReady = [System.Threading.EventWaitHandle]::OpenExisting('Local\LaSaltenitaReady')
+            if ($existingReady.WaitOne(0)) {
+                Start-Process 'http://127.0.0.1:8000'
+            } else {
+                [System.Windows.Forms.MessageBox]::Show('O sistema está iniciando. Aguarde a abertura automática.', 'La Salteñita', 'OK', 'Information') | Out-Null
+            }
+        } catch {
+            [System.Windows.Forms.MessageBox]::Show('O sistema está iniciando. Aguarde a abertura automática.', 'La Salteñita', 'OK', 'Information') | Out-Null
+        } finally { if ($existingReady) { $existingReady.Dispose() } }
         exit 0
     }
+    $readySignal = New-Object System.Threading.EventWaitHandle($false, [System.Threading.EventResetMode]::ManualReset, 'Local\LaSaltenitaReady')
+    $readySignal.Reset() | Out-Null
+    $loading = New-Object System.Windows.Forms.Form
+    $loading.Text = 'La Salteñita'
+    $loading.StartPosition = 'CenterScreen'
+    $loading.FormBorderStyle = 'FixedDialog'
+    $loading.ControlBox = $false
+    $loading.ShowInTaskbar = $true
+    $loading.ClientSize = New-Object System.Drawing.Size(410, 150)
+    $loading.BackColor = [System.Drawing.Color]::FromArgb(245, 181, 27)
+    $loadingIcon = New-Object System.Drawing.Icon (Join-Path $PSScriptRoot 'la-saltenita.ico')
+    $loading.Icon = $loadingIcon
+    $loadingTitle = New-Object System.Windows.Forms.Label
+    $loadingTitle.Text = 'Preparando a La Salteñita'
+    $loadingTitle.AutoSize = $true
+    $loadingTitle.Font = New-Object System.Drawing.Font('Segoe UI', 14, [System.Drawing.FontStyle]::Bold)
+    $loadingTitle.Location = New-Object System.Drawing.Point(22, 20)
+    $loading.Controls.Add($loadingTitle)
+    $loadingMessage = New-Object System.Windows.Forms.Label
+    $loadingMessage.Text = 'Aguarde, o sistema será aberto em instantes.'
+    $loadingMessage.AutoSize = $true
+    $loadingMessage.Location = New-Object System.Drawing.Point(24, 65)
+    $loading.Controls.Add($loadingMessage)
+    $progress = New-Object System.Windows.Forms.ProgressBar
+    $progress.Style = 'Marquee'
+    $progress.MarqueeAnimationSpeed = 30
+    $progress.Location = New-Object System.Drawing.Point(26, 100)
+    $progress.Size = New-Object System.Drawing.Size(358, 18)
+    $loading.Controls.Add($progress)
+    $loading.Show()
+    $loading.Refresh()
+    [System.Windows.Forms.Application]::DoEvents()
     if (-not (Test-Path -LiteralPath $php) -or -not (Test-Path -LiteralPath (Join-Path $appDir 'vendor\autoload.php'))) {
         throw 'A instalação está incompleta. Reinstale o aplicativo.'
     }
@@ -43,30 +96,28 @@ try {
             throw 'Foi encontrada uma instalação de dados incompleta. Não foi criado outro banco. Verifique a pasta LaSaltenitaDados.'
         }
         Copy-Item -LiteralPath (Join-Path $appDir '.env.example') -Destination $envFile
-        & $php artisan key:generate --force --no-interaction
-        if ($LASTEXITCODE -ne 0) { throw 'Não foi possível gerar a chave da aplicação.' }
+        Invoke-Artisan @('key:generate', '--force', '--no-interaction')
         [System.IO.File]::WriteAllBytes($database, [byte[]]@())
-        & $php artisan migrate --force --no-interaction
-        if ($LASTEXITCODE -ne 0) { throw 'Não foi possível preparar o banco de dados.' }
+        Invoke-Artisan @('migrate', '--force', '--no-interaction')
         [System.IO.File]::WriteAllText($initialized, 'ok')
     } elseif (-not (Test-Path -LiteralPath $database) -or -not (Test-Path -LiteralPath $envFile)) {
         throw 'O banco ou a configuração da instalação não foi encontrado. Verifique os arquivos antes de iniciar.'
+    } else {
+        Invoke-Artisan @('migrate', '--force', '--no-interaction')
     }
 
     $router = Join-Path $appDir 'vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php'
     $arguments = @('-S', '127.0.0.1:8000', ('"' + $router + '"'))
     $server = Start-Process -FilePath $php -ArgumentList $arguments -WorkingDirectory (Join-Path $appDir 'public') -PassThru -WindowStyle Hidden
     $ready = $false
-    for ($attempt = 0; $attempt -lt 50; $attempt++) {
+    for ($attempt = 0; $attempt -lt 120; $attempt++) {
+        [System.Windows.Forms.Application]::DoEvents()
         Start-Sleep -Milliseconds 200
         if ($server.HasExited) { throw 'O servidor não iniciou. Consulte o arquivo de log do sistema.' }
         try {
-            $client = New-Object System.Net.Sockets.TcpClient
-            $client.Connect('127.0.0.1', 8000)
-            $client.Close()
-            $ready = $true
-            break
-        } catch { if ($client) { $client.Dispose() } }
+            $response = Invoke-WebRequest 'http://127.0.0.1:8000/up' -UseBasicParsing -TimeoutSec 2
+            if ($response.StatusCode -eq 200) { $ready = $true; break }
+        } catch { }
     }
     if (-not $ready) { throw 'O servidor não respondeu a tempo.' }
     $tray = New-Object System.Windows.Forms.NotifyIcon
@@ -89,12 +140,17 @@ try {
         }
     })
     $timer.Start()
+    $readySignal.Set() | Out-Null
+    $loading.Hide()
     Start-Process 'http://127.0.0.1:8000'
     [System.Windows.Forms.Application]::Run()
 } catch {
     [System.Windows.Forms.MessageBox]::Show($_.Exception.Message, 'La Salteñita', 'OK', 'Error') | Out-Null
     exit 1
 } finally {
+    if ($loading) { $loading.Dispose() }
+    if ($loadingIcon) { $loadingIcon.Dispose() }
+    if ($readySignal) { $readySignal.Reset() | Out-Null; $readySignal.Dispose() }
     if ($timer) { $timer.Stop(); $timer.Dispose() }
     if ($tray) { $tray.Visible = $false; $tray.Icon.Dispose(); $tray.Dispose() }
     if ($menu) { $menu.Dispose() }
