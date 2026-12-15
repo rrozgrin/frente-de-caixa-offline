@@ -27,6 +27,7 @@ Source: "..\..\resources\views\sales\history.blade.php"; DestDir: "{app}\app\res
 Source: "..\..\resources\views\sales\history-detail.blade.php"; DestDir: "{app}\app\resources\views\sales"; Flags: ignoreversion
 Source: "..\..\public\css\app.css"; DestDir: "{app}\app\public\css"; Flags: ignoreversion
 Source: "..\..\public\js\sale.js"; DestDir: "{app}\app\public\js"; Flags: ignoreversion
+Source: "..\..\public\favicon.ico"; DestDir: "{app}\app\public"; Flags: ignoreversion
 
 [Code]
 function InitializeSetup(): Boolean;
