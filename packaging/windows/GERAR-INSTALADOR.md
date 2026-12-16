@@ -19,8 +19,8 @@ Abra o PowerShell e ajuste os caminhos abaixo. Os nomes `php-8.3-nts-x64.zip` e 
 
 ```powershell
 $projeto = '\\wsl.localhost\Ubuntu-24.04\var\www\html\lasaltenita'
-$phpZip = Join-Path $env:USERPROFILE 'Downloads\php-8.3-nts-x64.zip'
-$composerPhar = Join-Path $env:USERPROFILE 'Downloads\composer.phar'
+$phpZip = Join-Path $env:USERPROFILE 'Documents\php-8.3.37-nts-Win32-vs16-x64.zip'
+$composerPhar = 'C:\ProgramData\ComposerSetup\bin\composer.phar'
 $inno = Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 7\ISCC.exe'
 $documentos = [Environment]::GetFolderPath('MyDocuments')
 $saida = Join-Path $documentos 'LaSaltenita-Instalador'
