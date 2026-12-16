@@ -200,17 +200,9 @@ A atualização exige SQLite local em arquivo e um PHP compatível com a nova ve
 
 ## Instalador para Windows
 
-Os arquivos em `packaging/windows` preparam um instalador por usuário, sem exigir acesso de administrador. Para montar o instalador em um computador Windows, são necessários Composer com suas dependências, Inno Setup 6 e um ZIP oficial do PHP para Windows compatível com o projeto. O runtime PHP incluído precisa das extensões conferidas pelo script de montagem. A máquina de montagem precisa acessar as dependências do Composer ou ter um cache previamente preparado.
+Os arquivos em `packaging/windows` preparam um instalador por usuário, sem exigir acesso de administrador. Para os requisitos, comandos de montagem, instalação e testes, consulte o [guia para gerar o instalador Windows](packaging/windows/GERAR-INSTALADOR.md).
 
-Em uma cópia do projeto no Windows, execute no PowerShell, ajustando os caminhos de acordo com o ambiente:
-
-```powershell
-.\packaging\windows\Montar.ps1 -PhpZip C:\instalacao\php.zip -InnoCompiler "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" -OutputDirectory C:\instalacao\saida
-```
-
-O diretório de saída deve existir ou poder ser criado e ainda não conter uma pasta chamada `distribuicao`. O script reúne os arquivos necessários, instala as dependências de produção na cópia de distribuição e compila `Instalar-La-Saltenita.exe` no diretório de saída.
-
-Após a instalação, abra o atalho **La Salteñita**. Na primeira execução, a aplicação cria a chave e o banco. Mantenha a janela de inicialização aberta enquanto utiliza o PDV. O banco, logs e backups ficam em `%LOCALAPPDATA%\LaSaltenitaDados` e a aplicação em `%LOCALAPPDATA%\LaSaltenita`. A porta local 8000 deve estar livre.
+Após a instalação, abra o atalho **La Salteñita**. Na primeira execução, a aplicação cria a chave e o banco. O sistema permanece na bandeja do Windows enquanto estiver aberto. O banco, logs e backups ficam em `%LOCALAPPDATA%\LaSaltenitaDados` e a aplicação em `%LOCALAPPDATA%\LaSaltenita`. A porta local 8000 deve estar livre.
 
 A central de atualização existente ainda precisa de integração e validação específicas com esta instalação Windows. Preserve os dados ao remover o aplicativo e faça cópias de segurança em outro dispositivo. Se a primeira inicialização for interrompida, o inicializador interrompe novas tentativas ao encontrar dados incompletos para permitir a conferência dos arquivos.
 
