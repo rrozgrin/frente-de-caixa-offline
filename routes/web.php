@@ -10,6 +10,7 @@ use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductSalesReportController;
 use App\Http\Controllers\ReceivableController;
+use App\Http\Controllers\SaleAdjustmentController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SaleHistoryController;
 use App\Http\Controllers\StockEntryController;
@@ -31,6 +32,9 @@ Route::post('/sales/{sale}/clear', [SaleController::class, 'clear'])->name('sale
 Route::post('/sales/{sale}/cancel', [SaleController::class, 'cancel'])->name('sales.cancel');
 Route::post('/sales/{sale}/finalize', [SaleController::class, 'finalize'])->name('sales.finalize');
 Route::get('/sale-history', [SaleHistoryController::class, 'index'])->name('sale-history.index');
+Route::get('/sale-adjustments', [SaleAdjustmentController::class, 'index'])->name('sale-adjustments.index');
+Route::post('/sale-adjustments/preview', [SaleAdjustmentController::class, 'preview'])->name('sale-adjustments.preview');
+Route::post('/sale-adjustments/apply', [SaleAdjustmentController::class, 'apply'])->name('sale-adjustments.apply');
 Route::get('/sale-history/{sale}', [SaleHistoryController::class, 'show'])->name('sale-history.show');
 Route::post('/sale-history/{sale}/cancel', [SaleHistoryController::class, 'cancelFinalized'])->name('sale-history.cancel');
 Route::get('/reports/financial', [FinancialReportController::class, 'index'])->name('reports.financial');

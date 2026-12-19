@@ -23,13 +23,33 @@ function Invoke-Artisan {
     if ($process.ExitCode -ne 0) { throw 'Não foi possível preparar o sistema. Consulte o log ou tente novamente.' }
 }
 
+function Open-LaSaltenita {
+    $url = 'http://127.0.0.1:8000'
+    $chromePaths = @(
+        (Join-Path $env:LOCALAPPDATA 'Google\Chrome\Application\chrome.exe'),
+        (Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe')
+    )
+    if (${env:ProgramFiles(x86)}) {
+        $chromePaths += Join-Path ${env:ProgramFiles(x86)} 'Google\Chrome\Application\chrome.exe'
+    }
+    $chrome = $chromePaths | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if ($chrome) {
+        $profile = Join-Path $dataDir 'chrome-profile'
+        try {
+            Start-Process -FilePath $chrome -ArgumentList @('--new-window', '--start-fullscreen', ('--user-data-dir="' + $profile + '"'), $url)
+            return
+        } catch { }
+    }
+    Start-Process $url
+}
+
 try {
     $acquired = $lock.WaitOne(0)
     if (-not $acquired) {
         try {
             $existingReady = [System.Threading.EventWaitHandle]::OpenExisting('Local\LaSaltenitaReady')
             if ($existingReady.WaitOne(0)) {
-                Start-Process 'http://127.0.0.1:8000'
+                Open-LaSaltenita
             } else {
                 [System.Windows.Forms.MessageBox]::Show('O sistema está iniciando. Aguarde a abertura automática.', 'La Salteñita', 'OK', 'Information') | Out-Null
             }
@@ -126,8 +146,8 @@ try {
     $menu = New-Object System.Windows.Forms.ContextMenuStrip
     $openItem = $menu.Items.Add('Abrir frente de caixa')
     $exitItem = $menu.Items.Add('Encerrar sistema')
-    $openItem.Add_Click({ Start-Process 'http://127.0.0.1:8000' })
-    $tray.Add_DoubleClick({ Start-Process 'http://127.0.0.1:8000' })
+    $openItem.Add_Click({ Open-LaSaltenita })
+    $tray.Add_DoubleClick({ Open-LaSaltenita })
     $exitItem.Add_Click({ [System.Windows.Forms.Application]::ExitThread() })
     $tray.ContextMenuStrip = $menu
     $tray.Visible = $true
@@ -142,7 +162,7 @@ try {
     $timer.Start()
     $readySignal.Set() | Out-Null
     $loading.Hide()
-    Start-Process 'http://127.0.0.1:8000'
+    Open-LaSaltenita
     [System.Windows.Forms.Application]::Run()
 } catch {
     [System.Windows.Forms.MessageBox]::Show($_.Exception.Message, 'La Salteñita', 'OK', 'Error') | Out-Null

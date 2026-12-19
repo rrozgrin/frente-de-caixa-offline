@@ -14,7 +14,7 @@
 <main class="sales-history">
     <header class="sales-history__header">
         <div><p class="sales-history__eyebrow">VENDAS / CONSULTA</p><h1>Histórico de vendas</h1><p>Consulte vendas finalizadas e canceladas.</p></div>
-        <a class="sales-history__checkout-link" href="{{ route('sales.index') }}">Ir para frente de caixa <span aria-hidden="true">↗</span></a>
+        <div><a class="sales-history__checkout-link" href="{{ route('sale-adjustments.index') }}">Corrigir custos e taxas</a> <a class="sales-history__checkout-link" href="{{ route('sales.index') }}">Ir para frente de caixa <span aria-hidden="true">↗</span></a></div>
     </header>
     @if ($errors->any()) <div role="alert"><p>Confira o período e o número informado.</p><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div> @endif
     <section class="sales-history__filters" aria-labelledby="history-filter-title">

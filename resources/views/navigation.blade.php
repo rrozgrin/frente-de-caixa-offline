@@ -7,7 +7,7 @@
             <a class="site-nav__link {{ request()->routeIs('sales.*') ? 'site-nav__link--active' : '' }}" href="{{ route('sales.index') }}">Frente de caixa</a>
             <a class="site-nav__link {{ request()->routeIs('products.*', 'stock-entries.*', 'stock-losses.*') ? 'site-nav__link--active' : '' }}" href="{{ route('products.index') }}">Produtos e estoque</a>
             <a class="site-nav__link {{ request()->routeIs('cash-sessions.*') ? 'site-nav__link--active' : '' }}" href="{{ route('cash-sessions.index') }}">Caixa</a>
-            <a class="site-nav__link {{ request()->routeIs('sale-history.*') ? 'site-nav__link--active' : '' }}" href="{{ route('sale-history.index') }}">Vendas</a>
+            <a class="site-nav__link {{ request()->routeIs('sale-history.*', 'sale-adjustments.*') ? 'site-nav__link--active' : '' }}" href="{{ route('sale-history.index') }}">Vendas</a>
             <a class="site-nav__link {{ request()->routeIs('expenses.*') ? 'site-nav__link--active' : '' }}" href="{{ route('expenses.index') }}">Despesas</a>
             <a class="site-nav__link {{ request()->routeIs('receivables.*') ? 'site-nav__link--active' : '' }}" href="{{ route('receivables.index') }}">Contas a receber</a>
             <a class="site-nav__link {{ request()->routeIs('reports.*') ? 'site-nav__link--active' : '' }}" href="{{ route('reports.financial') }}">Relatórios</a>
@@ -19,6 +19,8 @@
                     <a href="{{ route('updates.index') }}">Central de atualizações</a>
                 </div>
             </details>
+            <button class="site-nav__fullscreen" type="button" data-fullscreen-toggle hidden aria-pressed="false">Tela cheia</button>
         </nav>
     </div>
 </header>
+<script src="{{ asset('js/fullscreen.js') }}" defer></script>
